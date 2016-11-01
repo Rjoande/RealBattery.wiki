@@ -18,13 +18,13 @@ Ri = inner resistance, %dpm = Percent self discharge per hour/month
 
 ### recharchable 
 1Wh = 3600J = 3.6kJ
-* elko:      0.4 kJ/kg >10kW/kg  95%eff 0.01%dph
-* supercap:  10 kJ/kg  6kW/kg    95%eff 0.2%dph
-* Lead-Acid: 110 kJ/kg 300W/kg   90%eff 0.1C
-* Ni-Cd:     140 kJ/kg 2.2kW/kg  90%eff 0.1C
-* Ni-Mh:     280 kJ/kg 1.5kW/kg  90%eff 0.1C
-* Li-Po:     540 kJ/kg 3kW/kg    95%eff ,80% SOC in 30min, 100% in 60min?
-* Li-Ion:    650 kJ/kg 1.8kW/kg  95%eff ,80% SOC in 30min, 100% in 60min?
-* Li-Air:    1600 - 40000 kJ/kg  95%eff ,80% SOC in 30min, 100% in 60min?
+* elko:      0.4 kJ/kg   0.1 kWh/t       >10kW/kg  95%eff 0.01%dph
+* supercap:  10 kJ/kg    2.8 kWh/t        6kW/kg    95%eff 0.2%dph
+* Lead-Acid: 110 kJ/kg   30  kWh/t        300W/kg   90%eff 0.1C
+* Ni-Cd:     140 kJ/kg   39  kWh/t        2.2kW/kg  90%eff 0.1C
+* Ni-Mh:     280 kJ/kg   78  kWh/t        1.5kW/kg  90%eff 0.1C
+* Li-Po:     540 kJ/kg   150 kWh/t        3kW/kg    95%eff ,80% SOC in 30min, 100% in 60min?
+* Li-Ion:    650 kJ/kg   180 kWh/t        1.8kW/kg  95%eff ,80% SOC in 30min, 100% in 60min?
+* Li-Air:    1600 - 40000 kJ/kg    -----     95%eff ,80% SOC in 30min, 100% in 60min?
 
 
