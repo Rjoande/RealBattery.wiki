@@ -1,6 +1,7 @@
 # Welcome to the RealBattery wiki!
 
-## Ideas:
+## Ideas/Todo:
+* use community resources
 * Tweakscale support
 * new model
 * charge speed dependand of SOC
