@@ -38,7 +38,7 @@ RealBattere is assuming a constant voltage source with an inner resistance for t
 * self discharging
 * discharge only, (Primärzelle)
 
-Some information found on the internet:
+# Some information found on the internet:
 
 ## different types of batteries 
 Ri = inner resistance, %dpm = Percent self discharge per hour/month
