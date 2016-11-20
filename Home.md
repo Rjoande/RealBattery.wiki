@@ -1,13 +1,44 @@
 # Welcome to the RealBattery wiki!
 
+This mods purpose is to provide new parts, that behave like real world batteries. This means:
+* Batteries can not be charged/discharged at infinite rates. Their tech (like Lead-Acid or Li-Ion) define their maximum charge and discharge rates
+* Batteries will loose some of their charge over time, depending on their tech
+* Batteries will heat up if charged/discharged and need cooling. See chapter HEAT
+* Batteries have a much higher EC per mass ratio than their stock counterparts (Stock: 20 EC/kg, Li-Ion: ~650 EC/kg)
+
+The batteries are using StoredCharge(SC) as their internal electrical storage. 1 SC is interpreted as 1kWh, and 1 EC is equivalent to 1kJ, accordiung to RSS/RO philosophie. This means, 1 SC converts to 3600EC, if the battery is discharged. For charging, efficiency will reduce that ratio (usually around 90%, which means, you need 4000 EC to restore 1 SC).
+
+## Tech
+
+Currently the following techs (types of batteries) are implemented:
+* Lead Acid: power density: 200 kW per ton; energy density: 20 kWh per ton; Charge Ratio: 10% of discharge rate
+* Li Ion: power density: 1800 kW per ton; energy density: 180 kWh per ton; Charge Ratio: 100% of discharge rate
+
+## Charge and Discharge Rates
+
+The actual charge and discharge rates (in EC/s) depend on the following factors:
+* discharging rate = thermal efficiency * maximum discharge power
+* charging rate = thermal efficiency * maximum charge power * SOC based charging ratio
+
+Thermal efficiency: based on the current (core)temp and the battery tech, a efficiency value between 0% and 100% is calculated and applied
+Maximum discharge power: this value is calculated by multiplying the part's mass with the tech-based power density
+Maximum charge power: this value is calculated by multiplying the maximum discharge power with the tech-based discharge rate
+SOC based charging ratio: based on the current state of charge of the the battery (ie. how full the battery is in %), another efficiency value between 0% and 100% is calculated and applied
+
+## Heat
+
+RealBattere is assuming a constant voltage source with an inner resistance for the modeling of the heat behaviour. This leads to a core-heat production proportional to the square of the charge/discharge power. As an example: a 200kg Lead Acid battery has a maximum discharge power of 40 kW (= 40 EC/s). Discharging it with 20 kW would heat up the battery with 10 kW (= 20 kW * 20 kW / 40 kW). The heat can and should be dissipated by conventional/stock heat radiators. A uncooled battery won't explode, but it's maximum charge/discharge rate will suffer.
+
 ## Ideas/Todo:
-* use community resources
+* DONE use community resources
 * Tweakscale support
 * new model
-* charge speed dependand of SOC
+* DONE charge speed dependand of SOC
 * upgrade system from 1.2
 * self discharging
 * discharge only, (Primärzelle)
+
+Some information found on the internet:
 
 ## different types of batteries 
 Ri = inner resistance, %dpm = Percent self discharge per hour/month
