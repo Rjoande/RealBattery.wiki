@@ -44,8 +44,8 @@ When power generation (solar, RTG, etc.) exceeds consumption:
 # Designing Efficient Vessels
 In the VAB:
 
-Use **System Monitor** (from Nertea, available [here](https://github.com/post-kerbin-mining-corporation/DynamicBatteryStorage/releases)) to view estimated power output from batteries.
-Currently, this tool doesn't predict energy **duration**.
+* Use **System Monitor** (from Nertea, available [here](https://github.com/post-kerbin-mining-corporation/DynamicBatteryStorage/releases)) to view estimated power output from batteries.
+* Currently, this tool doesn't predict energy **duration**.
 
 To estimate minimum runtime at full load:
 
