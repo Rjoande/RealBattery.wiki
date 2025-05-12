@@ -49,7 +49,7 @@ Currently, this tool doesn't predict energy **duration**.
 
 To estimate minimum runtime at full load:
 
-`Total SC (kWh) ÷ Total EC output (kW) = Minimum endurance in hours`
+`Total SC (kWh) ÷ Total EC (kW) = Minimum endurance in hours`
 
 This gives a rough idea of how long your vessel can run under sustained full power.
 
