@@ -17,13 +17,13 @@ Not all battery types are available in every part: each has been carefully assig
 |Solid State|Experimental Electrics**|2000 kWh/t|500 kW/t|90–95%|Proposed technology|
 |Thermal***|n/a|10000 kWh/t|50 kW/t|_non rechargeable_|Niche technology, likely it was used on Venera missions|
 
-> \* **High Tech Electrical Systems** if _Community Tech Tree_ is installed
+> \* **High Tech Electrical Systems** if _Community Tech Tree_ is installed.
 
-> \*\* **High Power Electrical Systems** if _Community Tech Tree_ is installed
+> \*\* **High Power Electrical Systems** if _Community Tech Tree_ is installed.
 
 > \*\*\* In real life, **Thermal Batteries** are non-rechargeable power sources that remain inert until activated by heat, usually via a built-in pyrotechnic igniter. Once triggered, the solid electrolyte melts and the battery delivers high power for a short time (much like a SRB). This feature _could_ be added in the future, **_maybe_**.
 
-# Gameplay Notes:
+# Gameplay Notes
 
 Each part containing EC (except fuel cells) now includes a **RealBattery** module, allowing it to use more realistic power behavior.
 
