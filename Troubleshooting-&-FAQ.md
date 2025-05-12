@@ -54,7 +54,7 @@ If something feels off, check the planned features in the forum thread — chanc
 
 1. Post in the RealBattery Forum Thread
 1. Provide a **link** (e.g. Dropbox, Google Drive) with:
-..* Screenshots
-..* Your KSP.log file (from the game’s root directory)
+⋅⋅* Screenshots
+⋅⋅* Your KSP.log file (from the game’s root directory)
 
 > **Note:** Please don’t paste full logs directly into forum posts — they’re hard to read and may be removed.
