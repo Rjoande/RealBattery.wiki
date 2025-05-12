@@ -47,6 +47,8 @@ See the planned features in the forum thread to see what's coming up in the futu
 Both the original author and current maintainer have aimed for a reasonable balance between realism and gameplay.
 If something feels off, check the planned features in the forum thread — chances are it’s already under consideration.
 
+> **Want to contribute?** You're more than welcome! Whether it's configs, code, or documentation, every bit helps — just reach out on the forum or GitHub.
+
 
 # Bug Reports
 
