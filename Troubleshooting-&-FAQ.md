@@ -34,7 +34,7 @@ Performance impact should be minimal on most systems, but very old PCs or vessel
 
 ### Why do some batteries have very low SC values (like 0.8)?
 That’s normal. RealBattery uses real-world energy units:
-'1 SC = 1 kWh = 3600 EC·s'
+`1 SC = 1 kWh = 3600 EC·s`
 This prevents unrealistic storage numbers and keeps advanced batteries within sane performance ranges.
 
 
