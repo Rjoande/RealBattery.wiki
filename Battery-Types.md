@@ -4,7 +4,7 @@ This table lists the battery chemistries currently included in RealBattery. Each
 
 Not all battery types are available in every part: each has been carefully assigned based on realism, gameplay balance, and the part’s role and tech level.
 
-|Type|Unlock Tech Node|Energy Density|Power Density|Charge Efficiency|Notes
+|Type|Unlock Tech Node|Power Density|Energy Density|Charge Efficiency|Notes
 |---|---|---:|---:|---|---|
 |Lead-acid|n/a|200 kWh/t|30 kW/t|55–70%|Default on battery parts and some cockpit|
 |Silver-oxide|n/a|1000 kWh/t|120 kW/t|_non rechargeable_|Default on most probe and avionic cores|
