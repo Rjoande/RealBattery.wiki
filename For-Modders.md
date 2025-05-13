@@ -2,13 +2,13 @@
 
 The `RealBattery` module uses internal logic to simulate realistic battery behavior. However, key parameters can be configured via `.cfg` files using the `MODULE:RealBattery`.
 
-For the script to function properly, the part must include a `RealBattery` module and the `StoredCharge` resource (defined in the **Community Resource Pack**, which is therefore a dependency). While ElectricCharge (EC) and StoredCharge (SC) are calculated automatically at vessel launch, defining them directly in the part config ensures a more accurate preview in the VAB.
+For the script to function properly, the part must include a `RealBattery` module and the `StoredCharge` resource (defined in the **[Community Resource Pack](https://github.com/UmbraSpaceIndustries/CommunityResourcePack/releases)**, which is therefore a dependency). While ElectricCharge (EC) and StoredCharge (SC) are calculated automatically at vessel launch, defining them directly in the part config ensures a more accurate preview in the VAB.
 
 ## `part.mass` vs `BatteryMass`
 
 Earlier versions of RealBattery used the part’s mass to calculate energy capacity and power. However, in KSP, batteries work more like tanks with a fixed volume, storing different amounts of energy based on resource density.
 
-RealBattery Recharged reflects this by calculating **battery volume** from the stock ElectricCharge capacity, and deriving **part mass** accordingly based on the chosen chemistry’s energy and power densities. This allows switching battery types within the same part while preserving physical plausibility. Some chemistries—like Nickel-Hydrogen—are extremely lightweight, while others are dense and heavy.
+_RealBattery Recharged_ reflects this by calculating **battery volume** from the stock ElectricCharge capacity, and deriving **part mass** accordingly based on the chosen chemistry’s energy and power densities. This allows switching battery types within the same part while preserving physical plausibility. Some chemistries—like Nickel-Hydrogen—are extremely lightweight, while others are dense and heavy.
 
 For internal batteries within complex parts (like probe cores or command pods), the part's full mass is **not** used. Instead, you can assign a dedicated `BatteryMass` and set `IsInternalBattery = true`. See below for details.
 
