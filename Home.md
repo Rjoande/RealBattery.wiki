@@ -8,7 +8,7 @@ In reality, electricity flows. Devices don't just "use up" stored energy — the
 
 **RealBattery introduces this concept into KSP**. It adds a layer of realism and depth to spacecraft design and energy management by modeling both **energy capacity** and **power output**.
 
-This brings meaningful consequences to mission planning: a spacecraft that stores enough energy may still **fail** if it can't deliver power quickly enough when demand spikes (e.g. during engine ignition, attitude control, or night-time operations).
+This brings meaningful consequences to mission planning: a spacecraft that stores enough energy may still **fail** if it can't deliver power quickly enough when demand spikes (e.g. during ion-engine ignition, attitude control, or night-time operations).
 
 ## Core Differences from Stock
 
