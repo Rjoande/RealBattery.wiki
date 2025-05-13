@@ -13,15 +13,14 @@ Not all battery types are available in every part: each has been carefully assig
 |Nickel-Hydrogen|n/a|220 kW/t|75 kWh/t|80–85%|Historically used on Space Shuttle and Hubble|
 |Lithium-ion|Specialized Electrics|600 kW/t|200 kWh/t|80–90%|Aerospace standard since 2000s|
 |Lithium-polymer|High-Power Electrics|4000 kW/t|200 kWh/t|90–95%|Evolution of Li-ion batteries, used on Orion service module|
-|Graphene|Experimental Electrics*|2400 kW/t|1000 kWh/t|90–97%|Emerging chemistry|
-|Solid State|Experimental Electrics**|2000 kW/t|500 kWh/t|90–95%|Proposed chemistry|
-|Thermal***|n/a|10000 kW/t|50 kW/t|_non rechargeable_|Niche technology, likely it was used on Venera missions|
+|Graphene|Experimental Electrics[^1]|2400 kW/t|1000 kWh/t|90–97%|Emerging chemistry|
+|Solid State|Experimental Electrics[^2]|2000 kW/t|500 kWh/t|90–95%|Proposed chemistry|
+|Thermal[^3]|n/a|10000 kW/t|50 kW/t|_non rechargeable_|Niche technology, likely it was used on Venera missions|
 
-> \* **High Tech Electrical Systems** if _Community Tech Tree_ is installed.
 
-> \*\* **High Power Electrical Systems** if _Community Tech Tree_ is installed.
-
-> \*\*\* In real life, **Thermal Batteries** are non-rechargeable power sources that remain inert until activated by heat, usually via a built-in pyrotechnic igniter. Once triggered, the solid electrolyte melts and the battery delivers high power for a short time (much like a SRB). This feature _could_ be added in the future, **_maybe_**.
+[^1]: Moved to **High Tech Electrical Systems** if _Community Tech Tree_ is installed.
+[^2]: Moved to **High Power Electrical Systems** if _Community Tech Tree_ is installed.
+[^3]: In real life, **Thermal Batteries** are non-rechargeable power sources that remain inert until activated by heat, usually via a built-in pyrotechnic igniter. Once triggered, the solid electrolyte melts and the battery delivers high power for a short time (much like a SRB). This feature _could_ be added in the future, **_maybe_**.
 
 # Gameplay Notes
 
