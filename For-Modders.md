@@ -54,7 +54,7 @@ ChargeEfficiencyCurve
 
 RealBattery includes a **ModuleManager** patch that automatically adds a `RealBattery` module to all parts containing EC (e.g., batteries, probe cores, service modules). This includes most modded parts as well.
 
-If your custom part is not explicitly configured, it will receive a default chemistry and behavior from the patch system.
+If your custom part is not explicitly configured/patched, it will receive a default chemistry and behavior from the RealBattery's patch system.
 
 
 ## Adding or replacing a single battery type
