@@ -50,14 +50,14 @@ ChargeEfficiencyCurve
 ```
 
 
-## Patching existing parts
+# Adding custom batteries to a mod/part 
 
 RealBattery includes a **ModuleManager** patch that automatically adds a `RealBattery` module to all parts containing EC (e.g., batteries, probe cores, service modules). This includes most modded parts as well.
 
 If your custom part is not explicitly configured, it will receive a default chemistry and behavior from the patch system.
 
 
-### Adding or replacing a single battery type
+## Adding or replacing a single battery type
 
 1. **Add the `StoredCharge` resource**. It must be in the part’s main RESOURCE block for the system to work. Amounts can be just `0`, since it will be overwritten by the script to the proper value.
 ```
@@ -99,7 +99,7 @@ MODULE
 }
 ```
 
-### Adding multiple battery variants via B9PartSwitch
+## Adding multiple battery variants via B9PartSwitch
 
 1. Follow the steps above to define the default configuration.
 
