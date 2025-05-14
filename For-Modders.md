@@ -1,5 +1,3 @@
-# How it works
-
 The `RealBattery` module uses internal logic to simulate realistic battery behavior. However, key parameters can be configured via `.cfg` files using the `MODULE:RealBattery`.
 
 For the script to function properly, the part must include a `RealBattery` module and the `StoredCharge` resource (defined in the **[Community Resource Pack](https://github.com/UmbraSpaceIndustries/CommunityResourcePack/releases)**, which is therefore a dependency). While ElectricCharge (EC) and StoredCharge (SC) are calculated automatically at vessel launch, defining them directly in the part config ensures a more accurate preview in the VAB.
@@ -57,7 +55,7 @@ RealBattery includes a **ModuleManager** patch that automatically adds a `RealBa
 If your custom part is not explicitly configured/patched, it will receive a default chemistry and behavior from the RealBattery's patch system.
 
 
-## Adding or replacing a single battery type
+## Adding a single battery type
 
 1. **Add the `StoredCharge` resource**. It must be in the part’s main RESOURCE block for the system to work. Amounts can be just `0`, since it will be overwritten by the script to the proper value.
 ```
