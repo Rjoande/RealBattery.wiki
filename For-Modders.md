@@ -19,7 +19,7 @@ For internal batteries within complex parts (like probe cores or command pods), 
 | `BatteryTypeDisplayName` | UI display name, e.g. `"Lead-acid"`, `"NiCd"` |
 | `PowerDensity`        | Power density in kW/ton; defines EC buffer and charge/discharge rate (EC/s per ton) |
 | `EnergyDensity`       | Energy density in kWh/ton; defines total StoredCharge per ton |
-| `HighEClevel`         | If total **vessel** EC rises above this threshold, battery charges from EC |
+| `HighEClevel`         | If total **vessel** EC rises above this threshold, battery charges from EC. If greater than 1, it makes a primary (non rechargeable) battery |
 | `LowEClevel`          | If total **vessel** EC drops below this threshold, battery discharges to EC |
 | `ChargeEfficiencyCurve` | FloatCurve that controls actual charge power; allows modeling of non-rechargeable (primary) batteries |
 | `IsInternalBattery`   | *(Optional)* If `true`, uses `BatteryMass` instead of full `part.mass` for calculations. Use for parts like command pods. |
@@ -38,7 +38,7 @@ ChargeEfficiencyCurve
 }
 ```
 
-Sample `ChargeEfficiencyCurve` for a **primary (non-rechargeable) battery**: efficiency is zero at all charge levels, effectively disabling recharging.
+Sample `ChargeEfficiencyCurve` for a **primary (non-rechargeable) battery**: efficiency is zero at all charge levels, effectively disabling recharging - best combined with something like `HighEClevel = 2`.
 ```
 ChargeEfficiencyCurve
 {
