@@ -2,16 +2,17 @@
 ## Common Issues
 
 ### Battery stats don’t update when switching types in the VAB/SPH. What’s going on?
-This is a known UI limitation: when switching battery types via B9PartSwitch, the part’s stats (mass, cost, charge rate, etc.) do not refresh immediately.
+This is a known limitation: when switching battery types via B9PartSwitch, the part’s stats (mass, cost, charge rate, etc.) do not refresh immediately.
 Clone the part using `Alt+Click`, then place it again. This forces the game to recalculate values properly.
 
 ### My background vessels don’t charge or discharge correctly.
-Due to KSP’s limitations, RealBattery behavior outside the active scene is inconsistent. Vessels may stop charging/discharging correctly or appear with altered charge levels upon reloading.
+RealBattery does not execute the script in the background; in this case, the game treats the battery as a generator: EC is provided, but SC is not consumed. This preserves some realism if we consider EC as power, especially for repetitive orbital operations that may benefit from frequent recharge cycles.
 
 **For now:**
 * Ensure vessels have **enough buffer** to handle energy demand while unloaded.
-* Avoid mixing too many battery chemistries on the same craft.
-Future updates will aim to improve offloaded vessel behavior and background simulation.
+
+Future updates will aim to improve offloaded vessel behavior and background simulation, potentially with the introduction of obsolescence.
+
 
 
 ## Compatibility & Installation
