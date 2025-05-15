@@ -15,7 +15,7 @@ Not all battery types are available in every part: each has been carefully assig
 |Lithium-polymer|High-Power Electrics|4000 kW/t|200 kWh/t|90–95%|Evolution of Li-ion batteries, used on Orion service module|
 |Graphene|Experimental Electrics[1]|2400 kW/t|1000 kWh/t|90–97%|Emerging chemistry|
 |Solid State|Experimental Electrics[2]|2000 kW/t|500 kWh/t|90–95%|Proposed chemistry|
-|Thermal[3]|Electrics|10000 kW/t|50 kW/t|_non rechargeable_|Niche technology, likely it was used on Venera missions|
+|Thermal[3]|Start|10000 kW/t|50 kW/t|_non rechargeable_|Niche technology, likely it was used on Venera missions|
 
 
 > [1]: Moved to **High Tech Electrical Systems** if _Community Tech Tree_ is installed. <br/>
