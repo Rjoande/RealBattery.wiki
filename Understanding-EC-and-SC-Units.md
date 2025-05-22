@@ -11,6 +11,8 @@ In stock KSP, EC is unitless and functions interchangeably for both:
 
 This makes balancing tricky and obscures important differences—like whether your power system can handle high instantaneous loads (e.g., electric engines or antenna bursts), or just has a large energy reserve.
 
+> By default, all articles in wiki and documentation use the stock `ElectricCharge` and `StoredCharge` units for clarity.
+
 ## The RealBattery Approach
 
 To better reflect these distinctions, RealBattery offers three naming schemes for Electric Charge and Stored Charge, each inspired by real-world units but adapted for Kerbal-scale gameplay. These are selectable via ModuleManager patches or config files:
