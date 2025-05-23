@@ -1,11 +1,11 @@
 # Available Battery Types
 
-This table lists the battery chemistries currently included in RealBattery. Each type represents a distinct technological profile, with unique characteristics such as energy density, power output, efficiency, cost, and mass. Note that battery stats do not match real-world performance, as they have been nerfed to better align with KSP gameplay.
+This table lists the battery chemistries currently included in RealBattery. Each type represents a distinct technological profile, with unique characteristics such as energy density, power output, efficiency, cost, and mass. Note that battery stats do not match real-world performance, as they have been nerfed to better align with KSP gameplay (in the best case, their stats are at the bottom-end of the real-world counterparts). Also, in-game batteries 
 
 Not all battery types are available in every part: each has been carefully assigned based on realism, gameplay balance, and the part’s role and tech level.
 
-|Type|Unlock Tech Node|Power Density (EC/t or W/kg)|Energy Density (SCe/t or Wh/kg)|Charge Efficiency|Notes
-|---|---|---:|---:|---|---|
+|Type|Unlock Tech Node|Power Density (EC/t)|Energy Density (SCe/t)|Charge Efficiency|Notes
+|---|----------------|-------------------:|---------------------:|---|---|
 |Lead-acid|Start|50|10|55–70%|Default on battery parts and some cockpit.|
 |Silver-oxide|Electrics|300|30|_non rechargeable_|Default on most probe and avionic cores.|
 |Silver-Zinc|Electrics|300|30|60–85%|Expensive, but high density.|
@@ -24,9 +24,11 @@ Not all battery types are available in every part: each has been carefully assig
 
 # Gameplay Notes
 
-- Each part containing EC (except fuel cells) now includes a **RealBattery** module, allowing it to use more realistic power behavior.
-- Battery types are tied to **tech upgrades** in Career and Science mode. You must unlock them by purchasing the upgrade from the **R&D facility** after researching the relevant tech node.
+- Each part containing EC (except fuel cells and nuclear reactors) now includes a `RealBattery` module, allowing it to use more realistic power behavior.
+- Although the battery table above lists energy and power densities **by mass**, RealBattery uses **volume** to determine how much of each battery type can fit in a part. As a result, less dense chemistries may seem to underperform, even if their mass-based stats look good.
+Always refer to the **B9PartSwitch tooltip** in the editor: it shows the exact performance of each battery subtype as configured in that specific part, including energy capacity, power limits, and efficiency.
+- Battery types are tied to **tech upgrades** in _Career_ and _Science_ mode. You must unlock them by purchasing the upgrade from the **R&D facility** after researching the relevant tech node.
 - Once unlocked, battery types appear as **subtypes** using **B9PartSwitch**.
-- B9PartSwitch will automatically select the **most advanced battery type available**, but you can manually select older types to suit mission-specific needs (e.g., longer duration vs. higher discharge rate).
+- B9PartSwitch will automatically select **the most advanced battery type available**, but you can manually select older types to suit mission-specific needs (e.g., longer duration vs. higher discharge rate).
 
 > **Important:** Due to a technical limitation, battery performance stats **do not update** in the part info panel when changing subtype in the editor. To apply the changes correctly, you must **clone the part** (`Alt+click`) and place it again. Saving and reloading the craft in the VAB/SPH also works. See the [FAQs](https://github.com/Rjoande/RealBattery/wiki/Troubleshooting-&-FAQ#battery-stats-dont-update-when-switching-types-in-the-vabsph-whats-going-on) for more.
