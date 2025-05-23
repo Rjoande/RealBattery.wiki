@@ -2,30 +2,25 @@
 
 The `RealBattery` module uses internal logic to simulate realistic battery behavior. However, key parameters can be configured via `.cfg` files using the `MODULE:RealBattery`.
 
-For the script to function properly, the part must include a `RealBattery` module and the `StoredCharge` resource (defined in the **[Community Resource Pack](https://github.com/UmbraSpaceIndustries/CommunityResourcePack/releases)**, which is therefore a dependency). While ElectricCharge (EC) and StoredCharge (SC) are calculated automatically at vessel launch, defining them directly in the part config ensures a more accurate preview in the VAB.
+For the script to function properly, a part must include a `RealBattery` module along with both `ElectricCharge` (EC) and `StoredCharge` (SC) resources.
+StoredCharge is defined by the [Community Resource Pack](https://github.com/UmbraSpaceIndustries/CommunityResourcePack/releases), which is therefore a required dependency. Values for EC and SC can be set to 0, but **both resources must still be present**. If either is missing, the game will throw a fatal error on load.
+A fallback was included in earlier versions of the mod, but was temporarily removed to resolve conflicts with B9PartSwitch. It will likely be reintroduced in future updates.
 
-## `part.mass` vs `BatteryMass`
+## Battery Volume
 
-Earlier versions of RealBattery used the part’s mass to calculate energy capacity and power. However, in KSP, batteries work more like tanks with a fixed volume, storing different amounts of energy based on resource density.
-
-_RealBattery Recharged_ reflects this by calculating **battery volume** from the stock ElectricCharge capacity, and deriving **part mass** accordingly based on the chosen chemistry’s energy and power densities. This allows switching battery types within the same part while preserving physical plausibility. Some chemistries—like Nickel-Hydrogen—are extremely lightweight, while others are dense and heavy.
-
-For internal batteries within complex parts (like probe cores or command pods), the part's full mass is **not** used. Instead, you can assign a dedicated `BatteryMass` and set `IsInternalBattery = true`. See below for details.
-
-
+Earlier versions of RealBattery used the part’s mass to calculate energy capacity and power. However, in KSP, batteries work more like tanks with a fixed volume, storing different amounts of energy based on resource density. _RealBattery Recharged_ reflects this by calculating **battery volume** from the stock ElectricCharge capacity, and deriving **tank volume** accordingly based on the chosen chemistry’s energy and power densities. This allows switching battery types within the same part while preserving physical plausibility. Some chemistries — like Nickel-Hydrogen — are extremely lightweight, while others are dense and heavy.
 
 ## RealBattery Module Parameters
 
-| Field | Description |
-|:---|:---|
-| `BatteryTypeDisplayName` | UI display name, e.g. `"Lead-acid"`, `"NiCd"` |
-| `PowerDensity`        | Power density in kW/ton; defines EC buffer and charge/discharge rate (EC/s per ton) |
-| `EnergyDensity`       | Energy density in kWh/ton; defines total StoredCharge per ton |
-| `HighEClevel`         | If total **vessel** EC rises above this threshold, battery charges from EC. If greater than 1, it makes a primary (non rechargeable) battery |
-| `LowEClevel`          | If total **vessel** EC drops below this threshold, battery discharges to EC |
-| `ChargeEfficiencyCurve` | FloatCurve that controls actual charge power; allows modeling of non-rechargeable (primary) batteries |
-| `IsInternalBattery`   | *(Optional)* If `true`, uses `BatteryMass` instead of full `part.mass` for calculations. Use for parts like command pods. |
-| `BatteryMass`         | *(Optional)* Used only if `IsInternalBattery = true`; sets internal battery mass (in tons) for EC and SC calculations |
+| Field | Type | Description |
+|:---|:---|:---|
+| `BatteryTypeDisplayName` | `string` | UI display name, e.g. "_Lead-acid_", "_NiCd_". Use of  `#LOC` key is allowed and encouraged. |
+| `HighEClevel`         | `float` | Threshold ratio (0–1) above which the battery begins to charge from the vessel's EC pool. Values >1 disable charging, effectively making the battery primary (non-rechargeable). |
+| `LowEClevel`          | `float` | Threshold ratio (0–1) below which the battery begins to discharge into the vessel's EC pool. |
+| `SelfDischargeRate` | `float` | _coming soon_ |
+| `CycleDurability` | `int` | _coming soon_ |
+| `ThermalLoss` | `float` | _coming soon_ |
+| `ChargeEfficiencyCurve` | `FloatCurve` | Controls actual charge power; allows modeling of non-rechargeable (primary) batteries when all values are set to 0 (see below). |
 
 ### Example of ChargeEfficiencyCurve
 Sample `ChargeEfficiencyCurve`: efficiency increases up to 70% at 50% charge, then gradually decreases to 50% at full capacity.
