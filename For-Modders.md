@@ -14,13 +14,15 @@ Earlier versions of RealBattery used the part’s mass to calculate energy capac
 
 | Field | Type | Description |
 |:---|:---|:---|
-| `BatteryTypeDisplayName` | `string` | UI display name, e.g. "_Lead-acid_", "_NiCd_". Use of  `#LOC` key is allowed and encouraged. |
+| `BatteryTypeDisplayName` | `string` | Localized display name for the battery subtype shown in the UI (e.g., "Lead-acid", "NiCd"). Use of `#LOC` tags is supported and recommended for localization. |
 | `HighEClevel`         | `float` | Threshold ratio (0–1) above which the battery begins to charge from the vessel's EC pool. Values >1 disable charging, effectively making the battery primary (non-rechargeable). |
 | `LowEClevel`          | `float` | Threshold ratio (0–1) below which the battery begins to discharge into the vessel's EC pool. |
-| `SelfDischargeRate` | `float` | _coming soon_ |
-| `CycleDurability` | `int` | _coming soon_ |
-| `ThermalLoss` | `float` | _coming soon_ |
-| `ChargeEfficiencyCurve` | `FloatCurve` | Controls actual charge power; allows modeling of non-rechargeable (primary) batteries when all values are set to 0 (see below). |
+| `SelfDischargeRate` | `float` | Percentage of SOC (State of Charge) lost per month due to passive self-discharge. Expected range: 0–1. |
+| `CycleDurability` | `int` | Number of full charge/discharge cycles after which battery performance degrades below 80% of nominal capacity. |
+| `ThermalLoss` | `float` | Fraction of EC per second (during charge or discharge) converted into heat. Expected range: 0–1. |
+| `ChargeEfficiencyCurve` | `FloatCurve` | Defines the battery’s charging efficiency based on its current state of charge (SOC). Input: SOC (0–1), Output: charge rate multiplier (0–1). Setting all output values to 0 disables charging, simulating a primary (non-rechargeable) battery. |
+
+> **Note:** `SelfDischargeRate`, `CycleDurability` and `ThermalLoss` are not yet functional in the current version of the mod. They are already included in the configuration files and descriptions in preparation for future updates, but they do not yet influence in-game behavior. Also, the actual duration of a "month" in KSP must still be discussed.
 
 ### Example of ChargeEfficiencyCurve
 Sample `ChargeEfficiencyCurve`: efficiency increases up to 70% at 50% charge, then gradually decreases to 50% at full capacity.
