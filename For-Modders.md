@@ -17,12 +17,13 @@ Earlier versions of RealBattery used the part’s mass to calculate energy capac
 | `BatteryTypeDisplayName` | `string` | Localized display name for the battery subtype shown in the UI (e.g., "Lead-acid", "NiCd"). Use of `#LOC` tags is supported and recommended for localization. |
 | `HighEClevel`         | `float` | Threshold ratio (0–1) above which the battery begins to charge from the vessel's EC pool. Values >1 disable charging, effectively making the battery primary (non-rechargeable). |
 | `LowEClevel`          | `float` | Threshold ratio (0–1) below which the battery begins to discharge into the vessel's EC pool. |
-| `SelfDischargeRate` | `float` | Percentage of SOC (State of Charge) lost per month due to passive self-discharge. Expected range: 0–1. |
+| `Crating` | `float` | Defines the maximum continuous charge/discharge rate as a multiple of the battery’s total capacity. For example, 1.0 means the battery can be fully charged or discharged in one hour, 2.0 in half an hour, and so on. |
+| `SelfDischargeRate` | `float` | Percentage of SOC (State of Charge) lost per day due to passive self-discharge. Expected range: 0–1. |
 | `CycleDurability` | `int` | Number of full charge/discharge cycles after which battery performance degrades below 80% of nominal capacity. |
 | `ThermalLoss` | `float` | Fraction of EC per second (during charge or discharge) converted into heat. Expected range: 0–1. |
 | `ChargeEfficiencyCurve` | `FloatCurve` | Defines the battery’s charging efficiency based on its current state of charge (SOC). Input: SOC (0–1), Output: charge rate multiplier (0–1). Setting all output values to 0 disables charging, simulating a primary (non-rechargeable) battery. |
 
-> **Note:** `SelfDischargeRate`, `CycleDurability` and `ThermalLoss` are not yet functional in the current version of the mod. They are already included in the configuration files and descriptions in preparation for future updates, but they do not yet influence in-game behavior. Also, the actual duration of a "month" in KSP must still be discussed.
+> **Note:** `SelfDischargeRate`, `CycleDurability` and `ThermalLoss` are not yet functional in the current version of the mod. They are already included in the configuration files and descriptions in preparation for future updates, but they do not yet influence in-game behavior.
 
 ### Example of ChargeEfficiencyCurve
 Sample `ChargeEfficiencyCurve`: efficiency increases up to 70% at 50% charge, then gradually decreases to 50% at full capacity.
@@ -47,16 +48,14 @@ ChargeEfficiencyCurve
 ```
 
 
-# Adding custom batteries to a mod/part 
+# Adding a Real Battery to a mod/part 
 
-RealBattery includes a **ModuleManager** patch that automatically adds a `RealBattery` module to all parts containing EC (e.g., batteries, probe cores, service modules). This includes most modded parts as well.
-
-If your custom part is not explicitly configured/patched, it will receive a default chemistry and behavior from the RealBattery's patch system.
+RealBattery includes a **ModuleManager** patch that automatically adds a `RealBattery` module to all parts containing EC (e.g., batteries, probe cores, service modules). This includes most modded parts as well. If your custom part is not explicitly configured/patched, it will receive a default chemistry and behavior from the RealBattery's patch system. The following sections explain how to manually configure a part to use one or more of RealBattery’s default battery types, and how to define a brand new battery type from scratch for advanced customization.
 
 
 ## Adding a single battery type
 
-1. **Add the `StoredCharge` resource**. It must be in the part’s main RESOURCE block for the system to work. Amounts can be just `0`, since it will be overwritten by the script to the proper value.
+1. **Add the `StoredCharge` resource**. It must be in the part’s main RESOURCE block for the system to work. Amounts can be just `0`, since it will be overwritten by the script to the proper value. However, it 
 ```
 RESOURCE
 {
