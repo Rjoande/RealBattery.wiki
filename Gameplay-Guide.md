@@ -9,6 +9,13 @@ Every part that stores Electric Charge (except fuel cells and nuclear reactors) 
 Batteries no longer act as bottomless EC tanks. Instead, they charge and discharge over time based on their individual capabilities.
 >Note: These units are used for conceptual clarity only; the in-game units remain unchanged unless using [optional localization patches](https://github.com/Rjoande/RealBattery/wiki/Understanding-EC-and-SC-Units).
 
+## C-rate
+In _RealBattery_, **C-rate** defines the maximum continuous output a battery can provide, measured in EC per second (EC/s). While the ElectricCharge buffer allows for short bursts of high power (like engine ignition or reaction wheel spikes), the C-rate limits how fast the battery can sustain energy output over time.
+
+For example, a C-rate of **1C** means the battery can discharge its full capacity in one hour, while **2C** means in 30 minutes. In gameplay terms, higher C-rated batteries can support more demanding systems (like ion engines) for somehow longer durations (provided enough Stored Charge is available).
+
+The actual discharge and charge rates (in EC/s) are shown in the editor PAW.
+
 ## Battery Parameters (VAB Tooltip)
 In the VAB, right-clicking over a part will show:
 
