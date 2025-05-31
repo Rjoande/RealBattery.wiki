@@ -1,64 +1,97 @@
-_RealBattery_ introduces a new way of thinking about electric systems in KSP. Instead of a single pool of Electric Charge (EC), vessels now manage both **stored energy** and **power delivery**. This section explains how to design and operate spacecraft under this new system.
+_Real Battery_ adds a new layer of immersion by simulating a more realistic approach to electricity management in Kerbal Space Program.
+This guide gives you a quick overview of how real-world batteries work, and how those principles are translated into gameplay mechanics. You'll also learn about the key battery stats, the in-game interface, and how to optimize your vessel’s electrical systems.
 
-# Battery Behavior
-Every part that stores Electric Charge (except fuel cells and nuclear reactors) now includes a **RealBattery module**. Each module handles two internal resources:
+# Electricity and Batteries
+In stock KSP, electricity is treated like any other physical resource, just like fuel or ore. But in the real world, electricity is a complex and dynamic phenomenon. Simply put, electric current flows from a generator to a consumer, carrying energy along the way.
 
-* **`ElectricCharge` (EC):** the power currently available to the vessel, measured in kW
-* **`StoredCharge` (SC):** the energy stored in the battery, measured in kWh (1 SC = 3600 EC)
+Because of this, batteries aren’t actually "electricity tanks" (that role fits capacitors more closely). Instead, a battery is a type of generator that produces energy through a chemical reaction. You can think of electrical energy not as something you store and move like a fluid, but as a process (much like the thrust from a rocket engine). It's not a physical object, but the result of a transformation, like the reaction between fuel and oxidizer.
 
-Batteries no longer act as bottomless EC tanks. Instead, they charge and discharge over time based on their individual capabilities.
->Note: These units are used for conceptual clarity only; the in-game units remain unchanged unless using [optional localization patches](https://github.com/Rjoande/RealBattery/wiki/Understanding-EC-and-SC-Units).
+Simulating this in full realism would be far too complex, both in terms of coding and gameplay, and would drift away from KSP’s core focus: running a space program.
 
-## C-rate
-In _RealBattery_, **C-rate** defines the maximum continuous output a battery can provide, measured in EC per second (EC/s). While the ElectricCharge buffer allows for short bursts of high power (like engine ignition or reaction wheel spikes), the C-rate limits how fast the battery can sustain energy output over time.
+So, in this mod, I chose to simulate only the aspects of batteries that are most interesting and meaningful from a gameplay perspective, leaving out others that would be less fun or more confusing. Below, you’ll find an explanation of these features and how they work in-game.
 
-For example, a C-rate of **1C** means the battery can discharge its full capacity in one hour, while **2C** means in 30 minutes. In gameplay terms, higher C-rated batteries can support more demanding systems (like ion engines) for somehow longer durations (provided enough Stored Charge is available).
+## Battery Features
+### Battery Chemistry
+Batteries are essentially containers (or more precisely, “cells”) filled with chemical substances called electrolytes. When these substances react, they release electrical energy. In many cases, this chemical reaction is reversible: when you feed energy back into the battery, it restores the electrolytes and recharges.
 
-The actual discharge and charge rates (in EC/s) are shown in the editor PAW.
+Different electrolytes have different properties in terms of how much energy and power they can deliver. The specific mix of electrolytes is called the battery’s **chemistry**. In _Real Battery_, you can choose between different chemistries using **B9PartSwitch**, each with its own pros and cons. You can find [a full list of available chemistries here](https://github.com/Rjoande/RealBattery/wiki/Battery-Types).
 
-## Battery Parameters (VAB Tooltip)
-In the VAB, right-clicking over a part will show:
+In Career or Science mode, any part that originally held `Electric Charge` will now have a default chemistry assigned, and additional chemistries can be unlocked through the R&D building.
 
-* **Battery Type** – current selected chemistry for the battery
-* **Discharge Rate** – maximum amount of EC/s delivered while discharging
-* **Charge Rate** – average rate of incoming EC/s during recharge
+### Energy Density
+Different battery chemistries can store different amounts of energy. This amount is based on mass, and is called **energy density**, usually expressed in Wh/kg or kJ/kg (1 Wh = 3.6 kJ). In simple terms, it tells you how much energy can be stored per kilogram of active material.
 
-These values vary by battery type and tech level.
+This means that if you double the mass of a battery, you also double the amount of energy it can hold. Battery capacity can also be expressed in **charge**: for example, in milliamp-hours (mAh), which is common in commercial batteries. This shows how much current (in milliamps) a battery can supply over one hour.
 
-## Power Flow (in flight)
-Each battery tracks its current status:
+In _Real Battery_, energy density is simulated using the resource `Stored Charge`. Chemistries with higher energy density will provide more Stored Charge for the same battery size, giving you more energy to use during your mission.
 
-* **Idle** – not charging or discharging
-* **Discharging** – releasing power to maintain vessel EC
-* **Recharging** – absorbing excess power to replenish SC
+### Power Density and C-Rate
+The main innovation of _Real Battery_ is that it **separates energy and power**, two concepts that are combined in the stock game under the single resource `Electric Charge`. In reality, energy is delivered over time, and the rate at which it's delivered is called **power**. Power is measured in watts (W), or joules per second.
 
-## Discharge Logic
-When any system (reaction wheels, lights, antennas, etc.) draws EC:
+Different battery chemistries provide different levels of power. This is measured as **power density** (W/kg), meaning “how much power a one-kilogram battery can deliver in one second”. As with energy density, increasing the battery’s mass increases its maximum power output.
 
-1. EC is consumed from the vessel’s available pool.
-1. If **total EC falls below 90%** of its buffer, all batteries begin **discharging proportionally**, based on their individual discharge rates.
-1. If power demand **exceeds** total discharge capacity, EC drops progressively toward zero — potentially disabling critical systems.
+However, keep in mind that power density represents the **maximum** output a battery can handle, not necessarily its optimal or sustainable output. Take a typical lead-acid car battery: it can deliver a high burst of power (about 700 W), but only for a very short time, just enough to start the engine. In _Real Battery_, this peak power is represented by the `Electric Charge` resource, which defines how much energy a battery can release in a single second. In this case, that car battery would have 0.7 EC (i.e., 700 W).
 
-> **Design tip:** To survive short bursts of high demand, use multiple high-power batteries to act as buffers.
+For continuous use, most batteries need to operate at lower power levels to avoid overheating or damage. This sustained output is represented by the **C-rate**, which tells you how quickly a battery can safely discharge. For example, a C-rate of **1C** means the battery can discharge its full capacity in one hour. A rate of **2C** means it discharges in half an hour, and so on. While these are theoretical values, they give you a useful sense of both power and duration.
 
-## Recharge Logic
-When power generation (solar, RTG, etc.) exceeds consumption:
+In-game, the C-rate for each battery subtype is shown in its description. The actual power output (in EC/s) is displayed in the PAW (right-click menu) and is determined by the battery’s C-rate.
 
-1. EC level rises toward its maximum.
-1. Once EC passes **95%**, batteries start **recharging**, drawing excess energy into SC.
-1. Recharge follows a curve based on battery specs and current charge level — it's not instantaneous, and actually can take hours to fully recharge a battery!
+In real life, the C-rate is an operational parameter defined by the manufacturer and often varies between charge and discharge. For example, NiCd batteries typically range from C/10 to 1C. _Real Battery_ simplifies this system for gameplay purposes, but future updates may include a tweakable slider to adjust discharge power (up to the battery’s maximum power density).
 
-# Designing Efficient Vessels
+### Thermal Loss (coming soon)
+Whenever current flows through a circuit (including inside a battery) it generates heat. Every battery has intrinsic properties that cause a portion of the electrical energy to be lost as heat. This value is shown in the battery subtype’s description panel.
 
-With RealBattery, managing your vessel's energy involves more than simply carrying enough stored charge (SC). You must also ensure your batteries can deliver sufficient power per second (EC) to meet system demands. Different chemistries offer varied trade-offs in energy density, discharge rate, mass, and cost—making battery selection a key design decision.
+It’s important to remember that some batteries, like lithium-based ones, may appear thermally efficient but can still produce significant heat. That’s because they also have higher energy and power density, meaning they can deliver more power — and **more power means more heat**.
 
-Mass is especially critical: while more advanced batteries are generally more energy-efficient, they tend to be denser and heavier. This can negatively affect your vessel's Delta-V. In some scenarios, opting for lighter, less efficient batteries may be preferable, especially if you plan mission activities carefully. For instance, scheduling operations like science transmission and ISRU use at different times can significantly reduce peak power demand, just as in real-world space missions.
+Excessive heat not only risks damaging the battery (or even causing it to explode), but can also overwhelm your spacecraft’s cooling systems. On top of that, high temperatures will reduce the battery’s lifespan (see below).
 
-**[System Monitor](https://github.com/post-kerbin-mining-corporation/DynamicBatteryStorage/releases)** is a valuable tool for assessing your ship’s energy balance. It treats batteries as EC producers (alongside panels, fuel cells, etc.), helping you estimate whether your vessel can sustain its systems. However, it doesn’t track how long stored energy will last. To estimate that, see the simple formula provided below.
+### Self-Discharge (coming soon)
+As mentioned earlier, an electric battery is properly an electrochemical generator. The chemical reactions that produce electricity can happen spontaneously, especially when the battery is not in use, causing it to slowly lose stored energy over time. This is known as **self-discharge**.
 
-`Total SC ÷ Total EC = Minimum endurance in **hours**`
+In real life, self-discharge is usually measured as a percentage of total capacity lost per month, and this loss happens regardless of the battery’s current charge level. For example, a 1000 mAh battery with a 10% monthly self-discharge rate will lose 100 mAh per month whether it’s fully charged or nearly empty.
 
-This gives a rough idea of how long your vessel can run under sustained full power.
+Since KSP doesn’t have canonical months, _Real Battery_ recalculates these rates as % per in-game day, except for nuclear batteries, which follow a much slower decay rate (about 4.5% per in-game year).
 
-> ⚠️ Warning: The current version of RealBattery does **not** simulate battery behavior in the background (i.e., on unloaded vessels). Leaving the scene while a battery is charging or discharging may result in a constant EC draw or production, respectively, **without any change** in SC levels. This behavior may be particularly evident when **System Monitor** is installed.
-This is a known issue and is planned to be addressed in future updates.
+Different battery chemistries have different self-discharge rates. While it’s always possible to recharge your batteries to counter this effect, keep in mind that doing so contributes to battery aging (see below).
+
+### Durability
+As batteries operate, they gradually degrade over time due to internal heat and other physical and chemical processes. This _wear and tear_ is mostly linked to how many times the battery is charged and discharged.
+
+This is typically measured in **full charge cycles**: one full cycle equals a complete discharge from 100% to 0% followed by a full recharge back to 100%. However, partial cycles also count: for example, a battery rated for 100 full cycles could handle 200 half-cycles (e.g., charging and discharging from 50% to 100%).
+
+A battery’s actual lifespan is also affected by **operating temperature** and **C-rate**. High temperatures and faster discharge rates tend to shorten battery life.
+
+When a battery reaches its rated number of cycles, it doesn't stop working, but its **output capacity drops to about 80%** of its original performance. After that point, degradation accelerates.
+
+This also means that **primary (non-rechargeable) batteries**, which have `CycleDurability = 1`, will approach ~80% efficiency just before they're fully drained.
+
+## How Batteries Work in the Game
+### Choosing the Right Battery
+_Real Battery_ modifies every part that originally used `Electric Charge`, making them compatible with the mod’s mechanics. Each of these parts now includes `Stored Charge` resource, and a built-in converter that handles the transfer between **Stored Charge** (energy) and **Electric Charge** (power).
+
+Depending on the part, you’ll have access to different battery chemistries, selectable via **B9PartSwitch subtypes**. Standalone batteries usually offer a wider range of options.
+
+In **Career** and **Science** modes, most parts start with just one basic chemistry, usually low-performing. As you unlock more tech nodes in the R&D building, additional subtypes become available. These can offer better energy density, higher power output, longer lifespan, or other advantages, but often come with trade-offs like higher mass or cost.
+
+So it's important to choose the battery type that fits your mission needs: do you need something **cheap**, **lightweight**, **high-capacity**, **long-lasting**, or **powerful**?
+
+You can find a summary of each subtype’s key traits and pros/cons in its info panel. In the **editor**, the part's right-click menu (PAW) will show estimated **charge and discharge rates** for that subtype. In **flight**, you'll see the battery’s current status and **conversion rate** (more in-flight info may be added in future updates).
+
+### Discharge, Recharge, and Power Spikes
+When a part needs `Electric Charge` — like a light, a reaction wheel, or an antenna — it draws from the ship’s shared EC pool. The drain is usually distributed evenly across all connected parts.
+
+If the **total EC level** of the vessel drops **below 90%**, batteries will begin converting `Stored Charge` into `Electric Charge` to compensate. The conversion script will try to prioritize higher-performance batteries, and the output will scale to match demand, up to the limit defined by each battery’s **C-rate**.
+
+If the total power demand exceeds the batteries’ combined output capacity, the EC level will keep dropping until it runs out. In gameplay terms, this simulates a **power spike**: a sudden surge in demand. Batteries can handle brief spikes, but if they last too long, they’ll cause a **power shortfall** or **brownout**, just like in real systems.
+
+On the flip side, when **Electric Charge is being generated** — from solar panels, fuel cells, alternators, etc. — it will first refill the EC pool. Once the **shipwide EC level exceeds 95%**, batteries will begin recharging, converting EC into Stored Charge at the maximum rate possible. This recharge speed depends on both the **available EC** and each battery’s **internal characteristics**.
+
+## Final thoughts and tips
+Real Battery adds a deeper and more realistic electrical system, but with a bit of practice, it remains easy to use. Just keep a few key points in mind:
+
+* `Stored Charge` is your total available energy; `Electric Charge` is how much power you can deliver at any given moment.
+* Choose the right **battery chemistry** for your mission: some are more durable, others are lighter or provide more peak power.
+* Watch your **C-rate** and power spikes: every battery has limits.
+* If something seems off (slow recharging, sudden drops, battery not working), check the [Troubleshooting & FAQ](https://github.com/Rjoande/RealBattery/wiki/Troubleshooting-&-FAQ) section for common issues and helpful tips.
+
+The goal is to make energy management a meaningful part of ship design: strategic, not tedious. Experiment, rebalance, and enjoy building smarter and more capable spacecraft.
