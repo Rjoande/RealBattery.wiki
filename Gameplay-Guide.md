@@ -1,7 +1,7 @@
 _Real Battery_ adds a new layer of immersion by simulating a more realistic approach to electricity management in Kerbal Space Program.
 This guide gives you a quick overview of how real-world batteries work, and how those principles are translated into gameplay mechanics. You'll also learn about the key battery stats, the in-game interface, and how to optimize your vessel’s electrical systems.
 
-# Electricity and Batteries
+## Electricity and Batteries
 In stock KSP, electricity is treated like any other physical resource, just like fuel or ore. But in the real world, electricity is a complex and dynamic phenomenon. Simply put, electric current flows from a generator to a consumer, carrying energy along the way.
 
 Because of this, batteries aren’t actually "electricity tanks" (that role fits capacitors more closely). Instead, a battery is a type of generator that produces energy through a chemical reaction. You can think of electrical energy not as something you store and move like a fluid, but as a process (much like the thrust from a rocket engine). It's not a physical object, but the result of a transformation, like the reaction between fuel and oxidizer.
