@@ -308,8 +308,8 @@ Start by choosing the specifications of your battery. The key parameters are:
 * **Self-discharge rate** (%/month)
 * **Cycle durability** (number of cycles)
 * **Thermal losses** (%)
-* **Overheat temperature** (K)
-* **Thermal runaway threshold** (K)
+* **Overheat temperature** (°C)
+* **Thermal runaway threshold** (°C, optional)
 
 You can find real-world data for most battery chemistries online; consider that energy density and power density are sometimes also called *specific energy* and _specific power_. Alternatively, you’re free to invent your own specs for fictional, exotic, or intentionally overpowered ("cheaty") battery types.
 
