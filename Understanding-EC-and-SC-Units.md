@@ -20,23 +20,24 @@ To better reflect these distinctions, RealBattery offers three naming schemes fo
 ### 1. **Stock Style (Default)**
 
 * **Electric Charge (EC)** = generic unit (1 EC = 1 kJ)
-* **Stored Charge** (SCe) = capacity reservoir (1 SCe = 3600 kJ)
+* **Stored Charge (SC)** = capacity reservoir (1 SC = 3600 kJ)
 
 This keeps compatibility with stock UI and behavior. Good for casual play and compatibility with most mods.
 
 ### 2. **Electric Current Mode**
 
 * **Electric Current (EC)** = abstracted amperage
-* **Stored Charge (SCe)** = battery capacity in ampere-hour
+* **Stored Charge (SC)** = battery capacity in ampere-hour
 
 This reflects the idea that high draw (amps) may exceed a battery’s capacity to deliver current, even if it’s not fully discharged.
 
 ### 3. **Electric Power Mode**
 
-* **Electric Power (EP)** = power (in kW)
-* **Stored Energy (SE)** = energy stored (in kWh)
+* **Electric Current (kW)** = power
+* **Stored Charge (kWh)** = energy stored
 
 Best for players who want a more traditional engineering-style system. Particularly useful when thermal management is also involved (radiators, heat flow), since it aligns naturally with heat units like kW and kWt.
+> This may cause confusion when using *Near Future Electrical*, since its capacitors use a different SC/EC ratio (about 1:8).
 
 ## Gameplay Balance Considerations
 
