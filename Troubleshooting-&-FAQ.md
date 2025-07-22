@@ -1,56 +1,60 @@
 # FAQ
-## Common Issues
 
-### Battery stats may not update after switching types in the editor
+## General Issues
 
-When changing battery subtype via B9PartSwitch in the VAB/SPH, the part’s stats (mass, cost, charge/discharge rate, etc.) may not refresh immediately.
+### Why don't battery stats update when I switch subtypes in the editor?
 
-To fix this:
-- Clone the part using `Alt+Click` and place it again
+When changing battery subtype using B9PartSwitch in the VAB/SPH, the part’s stats (mass, cost, charge/discharge rate) may not refresh right away.
+
+**How to fix it:**
+- Clone the part with `Alt+Click` and place it again
 - Or save and reload the vessel
 
-In all cases, launching the vehicle will apply the correct stats automatically.
+> Don’t worry — launching the vessel will always apply the correct stats automatically.
 
-> This issue is known and may be addressed in a future update.
+### My background vessel kept working for days even though the batteries were almost empty. Why?
 
-### Background vessels don’t charge or discharge correctly.
+This is a known limitation of KSP: when a vessel is unloaded, ElectricCharge is not drained in the background.
 
-Background simulation was introduced in version 2.2.0 and allows batteries to charge and discharge even when the vessel is unloaded.
-While it is generally accurate over longer timeframes, energy estimates can be **approximate**, especially under certain conditions.
+In effect, **KSP treats batteries like infinite generators** unless explicitly managed.  
+RealBattery correctly simulates StoredCharge (SC) depletion, but EC levels remain unchanged.  
+As a result, background modules like **SCANsat** or **ISRU** may continue functioning even when SC has run out (and they won't stop until you return to the vessel).
 
-In particular, **solar panel output** is less accurate when:
-- The vessel is landed on a body with a long rotation period (e.g., Mun)
-- The time elapsed since the last snapshot is short
-- The vessel is in non-standard or highly elliptical orbits (e.g., Molniya or HALO)
+> This behavior cannot be fully prevented, but a workaround is in development.
 
-This is due to simplified sunlight exposure estimation in the absence of real-time data.
+### The discharge timer in the PAW said I had hours left, but the battery ran out much faster in the background. What happened?
 
-Also, electricity consumption may be overestimated and result in a premature battery depletion.
+Background simulation uses estimated input/output values and is **not always accurate**.
 
-> Improvements to this system are planned for future updates.
+For example, it can **overestimate consumption** or **production**, especially when:
+- The vessel is landed on a body with a long day (e.g., Mun)
+- The orbit is highly elliptical (e.g., Molniya, HALO)
+- The last snapshot was taken recently
 
-### Background EC is not drained when vessel is unloaded
+> In general, background simulation is reliable over long durations, but short-term estimates can be off. Improvements are on the way.
 
-Due to KSP limitations, ElectricCharge is not consumed while a vessel is unloaded. RealBattery correctly simulates StoredCharge depletion in the background, but EC levels remain frozen. This may cause other mods (e.g. SCANsat, BonVoyage, ISRU) to keep working beyond realistic power limits.
+### My battery won’t charge or discharge even though it should. What can I do?
 
-### Battery doesn't charge/discharge correctly, even when it should
+This can occasionally happen with **complex or heavily modded vessels**. If a battery seems stuck:
 
-This can occasionally happen on very complex vessels. If a battery appears stuck (e.g., not charging despite EC being full), check the following:
-- Make sure the battery is **enabled** (toggle in the PAW)
-- Check its **health**: degraded batteries may no longer operate properly
+- Make sure the battery is **enabled** in the PAW  
+- Check its **health** — degraded batteries may lose functionality  
+- Try a **quick save and quick load** to reset internal states
 
-In most cases, doing a **quicksave and quickload** will resolve the issue.  
-If the problem persists, enable **Verbose Logging** in the Difficulty Settings and send your `Player.log` file when asking for support.
+If it's still not working, enable **Verbose Logging** in the Difficulty Settings and include your `Player.log` when reporting the issue.
 
-### Battery overheats too quickly with SystemHeat
+### My batteries overheat too fast when using SystemHeat. Why?
 
-SystemHeat applies thermal effects aggressively by design.  
-Make sure your vessel has enough **active radiators** to dissipate the heat.
+RealBattery integrates with SystemHeat and applies **thermal effects** based on charge/discharge activity and battery health.
 
-Batteries generate more heat when **charging** and when **heavily worn**.  
-You can preview expected thermal output in the editor by switching the battery’s **Simulation Mode**.
+**Tips to prevent overheating:**
+- Add more **radiators**
+- Remember: heat increases when charging and when batteries are heavily worn
+- In the editor, preview heat output by adjusting the battery’s **Simulation Mode**
 
-If thermal management becomes too difficult, you can disable the heat simulation entirely via the **Difficulty Settings** menu.
+> If needed, you can **disable thermal simulation** in the Difficulty Settings.
+
+---
 
 ## Compatibility & Installation
 
@@ -104,6 +108,6 @@ If something feels off, check the planned features in the forum thread — chanc
 1. Enable **verbose logging** in difficulty menu
 1. Provide a **link** (e.g. Dropbox, Google Drive) with:
    * Screenshots
-   * Your KSP.log file (from the game’s root directory)
+   * Your player.log file
 
-> ⚠️ **Note:** Please don’t paste full logs directly into forum posts — they’re hard to read and may be removed.
+> ⚠️ **Note:** Please don’t paste full logs directly into forum posts: they’re hard to read and may be removed.
