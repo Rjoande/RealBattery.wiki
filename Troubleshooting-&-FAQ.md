@@ -1,16 +1,21 @@
 # FAQ
 ## Common Issues
 
-### Battery stats don’t update when switching types in the VAB/SPH. What’s going on?
+### Battery stats may not update after switching types in the editor
 
-This is a known limitation: when switching battery types via B9PartSwitch, the part’s stats (mass, cost, charge rate, etc.) do not refresh immediately.
-Clone the part using `Alt+Click`, then place it again. This forces the game to recalculate values properly. **Saving and reloading** the vessel also works. In every case, launching the vehicle will set the correct stats of the chosen subtype.
+When changing battery subtype via B9PartSwitch in the VAB/SPH, the part’s stats (mass, cost, charge/discharge rate, etc.) may not refresh immediately.
 
-> This issue may be addressed in future updates.
+To fix this:
+- Clone the part using `Alt+Click` and place it again
+- Or save and reload the vessel
 
-### My background vessels don’t charge or discharge correctly.
+In all cases, launching the vehicle will apply the correct stats automatically.
 
-Background simulation was introduced in version 2.2.0 and allows batteries to charge and discharge even when the vessel is unloaded.  
+> This issue is known and may be addressed in a future update.
+
+### Background vessels don’t charge or discharge correctly.
+
+Background simulation was introduced in version 2.2.0 and allows batteries to charge and discharge even when the vessel is unloaded.
 While it is generally accurate over longer timeframes, energy estimates can be **approximate**, especially under certain conditions.
 
 In particular, **solar panel output** is less accurate when:
@@ -20,18 +25,24 @@ In particular, **solar panel output** is less accurate when:
 
 This is due to simplified sunlight exposure estimation in the absence of real-time data.
 
+Also, electricity consumption may be overestimated and result in a premature battery depletion.
+
 > Improvements to this system are planned for future updates.
 
-### My battery isn't charging/discharging correctly, even when it should
+### Background EC is not drained when vessel is unloaded
 
-If a battery appears stuck (e.g., not charging despite EC being full), check the following:
+Due to KSP limitations, ElectricCharge is not consumed while a vessel is unloaded. RealBattery correctly simulates StoredCharge depletion in the background, but EC levels remain frozen. This may cause other mods (e.g. SCANsat, BonVoyage, ISRU) to keep working beyond realistic power limits.
+
+### Battery doesn't charge/discharge correctly, even when it should
+
+This can occasionally happen on very complex vessels. If a battery appears stuck (e.g., not charging despite EC being full), check the following:
 - Make sure the battery is **enabled** (toggle in the PAW)
 - Check its **health**: degraded batteries may no longer operate properly
 
-This can occasionally happen on very complex vessels. In most cases, doing a **quicksave and quickload** will resolve the issue.  
+In most cases, doing a **quicksave and quickload** will resolve the issue.  
 If the problem persists, enable **Verbose Logging** in the Difficulty Settings and send your `Player.log` file when asking for support.
 
-### My battery overheats too quickly with SystemHeat
+### Battery overheats too quickly with SystemHeat
 
 SystemHeat applies thermal effects aggressively by design.  
 Make sure your vessel has enough **active radiators** to dissipate the heat.
@@ -40,8 +51,6 @@ Batteries generate more heat when **charging** and when **heavily worn**.
 You can preview expected thermal output in the editor by switching the battery’s **Simulation Mode**.
 
 If thermal management becomes too difficult, you can disable the heat simulation entirely via the **Difficulty Settings** menu.
-
-
 
 ## Compatibility & Installation
 
