@@ -315,7 +315,7 @@ You can find real-world data for most battery chemistries online; consider that 
 
 All of these parameters will need to be **converted into in-game values** for the config files. To make this easier, we provide a spreadsheet that does the math for you (also included in the mod release):
 
-> 📎 [Battery Balancing Calculator (Google Sheet)](https://docs.google.com/spreadsheets/d/1jJz0-ooou9Y3JekuMjeCuorfAgMsxZ94BljgIO42sJY/edit?usp=sharing)
+> 📎 **Battery Balancing Calculator**: [Google Sheet](https://docs.google.com/spreadsheets/d/1jJz0-ooou9Y3JekuMjeCuorfAgMsxZ94BljgIO42sJY/edit?usp=sharing) | [GitHub](https://github.com/Rjoande/RealBattery/blob/master/RealBattery/RealBattery%20chemistry%20calculator.xlsx)
 
 ⚠️ For balance reasons, all default RealBattery chemistries are **nerfed to approximately one-third** of their real-world energy and power values.
 The spreadsheet returns both **realistic** and **KSP-balanced** values. Also, SystemHeat is highly responsive and unforgiving when it comes to heat buildup. To avoid excessive wear or runaway effects, it's recommended to set a relatively high `TempOverheat` and leave a wide gap between `TempOverheat` and `TempRunaway` (at least 50-100 K).
