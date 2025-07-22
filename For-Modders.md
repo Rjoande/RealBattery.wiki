@@ -11,13 +11,14 @@ Below is an overview of the configurable parameters handled by the `RealBattery`
 | `BatteryTypeDisplayName` | `string` | Localized display name for the battery subtype shown in the UI (e.g., "Lead-acid", "NiCd"). |
 | `HighEClevel`         | `float` | Threshold ratio (0–1) above which the battery begins to charge from the vessel's EC pool. Values >1 disable charging, effectively making the battery primary (non-rechargeable). |
 | `LowEClevel`          | `float` | Threshold ratio (0–1) below which the battery begins to discharge into the vessel's EC pool. |
-| `Crating` | `float` | Defines the maximum continuous charge/discharge rate as a multiple of the battery’s total capacity. For example, 1.0 means the battery can be fully charged or discharged in one hour, 2.0 in half an hour, and so on. |
+| `Crate` | `float` | Defines the maximum continuous charge/discharge rate as a multiple of the battery’s total capacity. For example, 1.0 means the battery can be fully charged or discharged in one hour, 2.0 in half an hour, and so on. |
 | `SelfDischargeRate` | `float` | Percentage of SOC (State of Charge) lost per day due to passive self-discharge. Expected range: 0–1. |
 | `CycleDurability` | `int` | Number of full charge/discharge cycles after which battery performance degrades below 80% of nominal capacity. |
 | `ThermalLoss` | `float` | Fraction of EC per second (during charge or discharge) converted into heat. Expected range: 0–1. |
+| `TempOverheat` | `int` | Temperature threshold (in K) above which the battery starts accumulating wear faster. Loop target for SystemHeat. |
+| `TempRunaway` | `int` | Critical temperature (in K) above which thermal wear increases exponentially. |
 | `ChargeEfficiencyCurve` | `FloatCurve` | Defines the battery’s charging efficiency based on its current state of charge (SOC). Input: SOC (0–1), Output: charge rate multiplier (0–1). Setting all output values to 0 disables charging, simulating a primary (non-rechargeable) battery. |
 
-> **Note:** `SelfDischargeRate`, `CycleDurability` and `ThermalLoss` are not yet functional in the current version of the mod. They are already included in the configuration files and descriptions in preparation for future updates, but they do not yet influence in-game behavior.
 
 ### Examples of `ChargeEfficiencyCurve`
 Efficiency increases up to 70% at 50% charge, then gradually decreases to 50% at full capacity.
@@ -40,6 +41,12 @@ ChargeEfficiencyCurve
    key = 1.0 0.00
 }
 ```
+
+## SystemHeat Integration
+
+Since version `2.2.0`, **SystemHeat is a required dependency** for RealBattery: thermal simulation requires each battery to have a `ModuleSystemHeat`. RealBattery includes a ModuleManager patch that automatically adds `ModuleSystemHeat` to all parts using `RealBattery`, so no manual editing is needed in most cases.
+For more information about SystemHeat, see the [official wiki](https://github.com/post-kerbin-mining-corporation/SystemHeat/wiki).
+
 
 # Adding default Battery Types to a part
 All stock parts, and many from popular mods, are already configured with a set of battery chemistries that match their intended use in the real world. In addition, an automatic fallback patch assigns a plausible battery configuration to any part that hasn't been explicitly defined, based on its role (e.g., standalone battery, crew module, probe core).
@@ -126,12 +133,18 @@ MODULE
 {
     name = RealBattery
     BatteryTypeDisplayName = #LOC_RB_short_Li_ion
+
     HighEClevel = 0.95
     LowEClevel = 0.90
     Crate = 1
+
     SelfDischargeRate = 0.01
     CycleDurability = 1000
+
     ThermalLoss = 0.15
+    TempOverheat = 435
+    TempRunaway = 535
+
     ChargeEfficiencyCurve
     {
         key = 0.0 0.80
@@ -222,10 +235,14 @@ SUBTYPE
         DATA
         {
             BatteryTypeDisplayName = #LOC_RB_short_Li_ion
-            Crate = 1
+
             SelfDischargeRate = 0.01
             CycleDurability = 1000
+
             ThermalLoss = 0.15
+            TempOverheat = 435
+            TempRunaway = 535
+
             ChargeEfficiencyCurve
             {
                 key = 0.0 0.80
@@ -255,10 +272,16 @@ SUBTYPE
         DATA
         {
             BatteryTypeDisplayName = #LOC_RB_short_SSB
+
             Crate = 2
+
             SelfDischargeRate = 0.003
             CycleDurability = 10000
+
             ThermalLoss = 0.05
+            TempOverheat = 470
+            TempRunaway = 570
+
             ChargeEfficiencyCurve
             {
                 key = 0.0 0.90
@@ -284,8 +307,9 @@ Start by choosing the specifications of your battery. The key parameters are:
 * **Charge efficiency** (%)
 * **Self-discharge rate** (%/month)
 * **Cycle durability** (number of cycles)
-
-⚠️ The **last two values** (self-discharge and durability) are not yet functional in the current release, but it's a good idea to include them anyway, for compatibility with future updates.
+* **Thermal losses** (%)
+* **Overheat temperature** (K)
+* **Thermal runaway threshold** (K)
 
 You can find real-world data for most battery chemistries online; consider that energy density and power density are sometimes also called *specific energy* and _specific power_. Alternatively, you’re free to invent your own specs for fictional, exotic, or intentionally overpowered ("cheaty") battery types.
 
@@ -294,7 +318,7 @@ All of these parameters will need to be **converted into in-game values** for th
 > 📎 [Battery Balancing Calculator (Google Sheet)](https://docs.google.com/spreadsheets/d/1jJz0-ooou9Y3JekuMjeCuorfAgMsxZ94BljgIO42sJY/edit?usp=sharing)
 
 ⚠️ For balance reasons, all default RealBattery chemistries are **nerfed to approximately one-third** of their real-world energy and power values.
-The spreadsheet returns both **realistic** and **KSP-balanced** values.
+The spreadsheet returns both **realistic** and **KSP-balanced** values. Also, SystemHeat is highly responsive and unforgiving when it comes to heat buildup. To avoid excessive wear or runaway effects, it's recommended to set a relatively high `TempOverheat` and leave a wide gap between `TempOverheat` and `TempRunaway` (at least 50-100 K).
 
 ## Write the Config
 Once you’ve defined and calculated all parameters, you can write the corresponding config blocks using the examples in the previous sections.
