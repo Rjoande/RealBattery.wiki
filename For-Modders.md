@@ -1,8 +1,8 @@
 This guide explains how to customize a part with a specific set of battery types and how to create new battery types from scratch. A [full library](https://github.com/Rjoande/RealBattery/blob/master/RealBattery/GameData/RealBattery/library.md) of `subtypes` and `B9TankTypes` is available for reference, making it easy to copy all the necessary parameters into your own compatibility patches. Several `Module Manager` filters are also provided to help you target specific part types when writing patches.
 
-## RealBattery Module
-RealBattery uses a custom module to manage the conversion between `StoredCharge` and `ElectricCharge`, and to interact with the vessel’s power system.
-In the original version of RealBattery, most parameters were hardcoded into the module logic. With _RealBattery Recharged_, the majority of these values can now be defined directly in part config files, dramatically expanding the potential for modders to customize and fine-tune battery behavior.
+## _RealBattery_ Module
+_RealBattery_ uses a custom module to manage the conversion between `StoredCharge` and `ElectricCharge`, and to interact with the vessel’s power system.
+In the original version of _RealBattery_, most parameters were hardcoded into the module logic. With _RealBattery Recharged_, the majority of these values can now be defined directly in part config files, dramatically expanding the potential for modders to customize and fine-tune battery behavior.
 
 Below is an overview of the configurable parameters handled by the `RealBattery` module in `.cfg` files.
 
@@ -20,8 +20,8 @@ Below is an overview of the configurable parameters handled by the `RealBattery`
 | `ChargeEfficiencyCurve` | `FloatCurve` | Defines the battery’s charging efficiency based on its current state of charge (SOC). Input: SOC (0–1), Output: charge rate multiplier (0–1). Setting all output values to 0 disables charging, simulating a primary (non-rechargeable) battery. |
 
 
-### Examples of `ChargeEfficiencyCurve`
-Efficiency increases up to 70% at 50% charge, then gradually decreases to 50% at full capacity.
+### Examples of _ChargeEfficiencyCurve_
+Efficiency increases up to 70% at 50% State-Of-Charge (SOC), then gradually decreases to 50% at full capacity.
 ```
 ChargeEfficiencyCurve
 {
@@ -33,7 +33,7 @@ ChargeEfficiencyCurve
 }
 ```
 
-Curve for a **primary (non-rechargeable) battery**: efficiency is zero at all charge levels, effectively disabling recharging - best combined with something like `HighEClevel = 2`.
+Curve for a **primary (non-rechargeable) battery**: efficiency is zero at all charge levels, effectively disabling recharging - best combined with `HighEClevel = 2`, forcing the script not to try charging it anyway.
 ```
 ChargeEfficiencyCurve
 {
@@ -42,11 +42,16 @@ ChargeEfficiencyCurve
 }
 ```
 
-## SystemHeat Integration
+## Thermal Simulation and _SystemHeat_
 
-Since version `2.2.0`, **SystemHeat is a required dependency** for RealBattery: thermal simulation requires each battery to have a `ModuleSystemHeat`. RealBattery includes a ModuleManager patch that automatically adds `ModuleSystemHeat` to all parts using `RealBattery`, so no manual editing is needed in most cases.
-For more information about SystemHeat, see the [official wiki](https://github.com/post-kerbin-mining-corporation/SystemHeat/wiki).
+Starting from `v2.3`, _SystemHeat_ is **no longer a hard dependency**.
+Players can freely choose between the **stock thermal system** and _SystemHeat_, even if the latter is installed.
+When _SystemHeat_ is enabled in the difficulty settings, _RealBattery_ will use it to simulate battery heat generation and dissipation through the thermal loops of your vessel.
+When **disabled**, _RealBattery_ falls back to the **stock thermal system**, applying heat directly to the part itself.
+This flexibility allows RealBattery to work seamlessly both in lightweight mod setups and in complex SystemHeat-based installations.
 
+A built-in `ModuleManager` patch still detects whether _SystemHeat_ is available and, if active, automatically adds `ModuleSystemHeat` to every battery-enabled part — no manual edits are required.
+For more information about _SystemHeat_, see its [official Wiki](https://github.com/post-kerbin-mining-corporation/SystemHeat/wiki).
 
 # Adding default Battery Types to a part
 All stock parts, and many from popular mods, are already configured with a set of battery chemistries that match their intended use in the real world. In addition, an automatic fallback patch assigns a plausible battery configuration to any part that hasn't been explicitly defined, based on its role (e.g., standalone battery, crew module, probe core).
@@ -55,14 +60,14 @@ All stock parts, and many from popular mods, are already configured with a set o
 As explained in the [Gameplay Guide](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide), different battery types offer varying energy and power densities. However, there's another important factor to consider: **volumetric energy density** (Wh/L).
 This value is used when writing `ModuleManager` patches, particularly when using `B9PartSwitch` to switch between battery types.
 
-The idea is to work backward from a part’s original Electric Charge capacity to estimate its physical volume. Based on in-game data, stock batteries have an average energy density of approximately **2.83 EC/L**. From this, we can derive a "base volume" by multiplying the Electric Charge amount by 0.3 (the precise conversion would be 0.353, but 0.3 is a cleaner approximation for patching purposes).
+The idea is to work backward from a part's original `Electric Charge` capacity to estimate its physical volume. Based on in-game data, stock batteries have an average energy density of approximately **2.83 EC/L**. From this, we can derive a "base volume" by multiplying the `Electric Charge` amount by 0.3 (the precise conversion would be 0.353, but 0.3 is a cleaner approximation for patching purposes).
 
 ```
 RBbaseVolume = #$/RESOURCE[ElectricCharge]/maxAmount$
 @RBbaseVolume *= 0.3
 ```
 
-You can compute this manually, but using the RBbaseVolume variable is especially helpful when writing patches for multiple parts.
+You can compute this manually or using `ModuleCargoPart` and/or [KSP Part Volumes](https://forum.kerbalspaceprogram.com/topic/201354-112x-ksp-part-volumes/), but using the `RBbaseVolume` variable is especially helpful when writing patches for multiple parts.
 
 Each part that uses RealBattery must include the following:
 * The `ElectricCharge` resource
@@ -155,12 +160,12 @@ MODULE
     }
 }
 ```
-> **Note:** Most battery subtypes do **not** explicitly include `HighEClevel` and `LowEClevel` values, unless they are **non-rechargeable** batteries (in which case `HighEClevel = 2`). These values can be omitted; the module will fall back to default thresholds if not provided.
+> **Note:** Most battery subtypes do **not** explicitly include `HighEClevel` and `LowEClevel` values, unless they are **non-rechargeable** batteries (in which case `HighEClevel = 2`). These values can be omitted; the module will fall back to default thresholds if not provided. Anyway, **if you want to include both primary and rechargeable subtypes in the same part, it is advised to add `HighEClevel = 0.95` in all rechargeable subtypes to prevent errors**.
 
 ## Adding multiple Battery Types
 To add **multiple battery variants** to a part using `B9PartSwitch`, the process is very similar to adding a single type. As before, you’ll need to calculate the `RBbaseVolume`, and add both the `StoredCharge` resource and the `RealBattery` module.
 
-These latter elements may use **placeholder or default values** since they will be overridden by each subtype at runtime. However, for **visual consistency in the editor**, it's recommended to copy the key values from the **first subtype **— especially `BatteryTypeDisplayName`, `Crate`, and optionally `HighEClevel` and `LowEClevel`.
+These latter elements may use **placeholder or default values** since they will be overridden by each subtype at runtime. However, for **visual consistency in the editor**, it's recommended to copy the key values from the **first subtype** – especially `BatteryTypeDisplayName`, `Crate`, and optionally `HighEClevel` and `LowEClevel`.
 Other parameters (like durability, efficiency, thermal loss) do not show in the editor and can be omitted at this stage.
 
 So the first part of your patch will look very similar to the single-chemistry example:
@@ -294,7 +299,7 @@ SUBTYPE
 }
 ```
 # Creating a new Battery Type
-RealBattery includes many battery chemistries actually used in the aerospace industry, as well as some speculative or futuristic ones.
+_RealBattery_ includes many battery chemistries actually used in the aerospace industry, as well as some speculative or futuristic ones.
 However, if you'd like to create your **own custom battery type**, this section explains how to do it.
 
 ## Define the Battery specs
@@ -313,12 +318,12 @@ Start by choosing the specifications of your battery. The key parameters are:
 
 You can find real-world data for most battery chemistries online; consider that energy density and power density are sometimes also called *specific energy* and _specific power_. Alternatively, you’re free to invent your own specs for fictional, exotic, or intentionally overpowered ("cheaty") battery types.
 
-All of these parameters will need to be **converted into in-game values** for the config files. To make this easier, we provide a spreadsheet that does the math for you (also included in the mod release):
+All of these parameters will need to be **converted into in-game values** for the config files. To make this easier, we provide a spreadsheet that does the math for you:
 
 > 📎 **Battery Balancing Calculator**: [Google Sheet](https://docs.google.com/spreadsheets/d/1jJz0-ooou9Y3JekuMjeCuorfAgMsxZ94BljgIO42sJY/edit?usp=sharing) | [GitHub](https://github.com/Rjoande/RealBattery/blob/master/RealBattery/RealBattery%20chemistry%20calculator.xlsx)
 
 ⚠️ For balance reasons, all default RealBattery chemistries are **nerfed to approximately one-third** of their real-world energy and power values.
-The spreadsheet returns both **realistic** and **KSP-balanced** values. Also, SystemHeat is highly responsive and unforgiving when it comes to heat buildup. To avoid excessive wear or runaway effects, it's recommended to set a relatively high `TempOverheat` and leave a wide gap between `TempOverheat` and `TempRunaway` (at least 50-100 K).
+The spreadsheet returns both **realistic** and **KSP-balanced** values. Also, _SystemHeat_ is highly responsive and unforgiving when it comes to heat buildup. To avoid excessive wear or runaway effects, it's recommended to set a relatively high `TempOverheat` and leave a wide gap between `TempOverheat` and `TempRunaway` (at least 50-100 K).
 
 ## Write the Config
 Once you’ve defined and calculated all parameters, you can write the corresponding config blocks using the examples in the previous sections.
@@ -333,8 +338,8 @@ B9_TANK_TYPE
     primaryColor =         // HEX color for UI
     secondaryColor =       // HEX color for UI
 
-    tankMass =             // Mass per unit volume (tons)
-    tankCost =             // Cost per unit mass (funds/t)
+    tankMass =             // Mass per unit volume (tons/L)
+    tankCost =             // Cost per unit mass (funds/L)
 
     RESOURCE
     {
