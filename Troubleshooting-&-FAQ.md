@@ -101,6 +101,8 @@ If something feels off, check the planned features — chances are it's already 
 1. Enable **Debug logs** in `Difficulty Settings` (**don't** enable *Runtime logs* unless specifically asked by the devs!)
 1. Provide a **link** (e.g. Dropbox, Google Drive) with:
    * Screenshots
-   * Your player.log file
+   * Your `player.log` file and `modulemanager.log`
+
+> See [this guide](https://forum.kerbalspaceprogram.com/topic/198118-how-to-read-your-log-files/) for how to find your log files.
 
 > ⚠️ **Note:** Please don’t paste full logs directly into forum posts: they’re hard to read and may be removed.
