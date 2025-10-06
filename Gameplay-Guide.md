@@ -75,7 +75,7 @@ In *Career* and *Science* modes, most parts start with just one basic chemistry,
 
 So it's important to choose the battery type that fits your mission needs: do you need something **cheap**, **lightweight**, **high-capacity**, **long-lasting**, or **powerful**?
 
-You can find a summary of each subtype's key traits and pros/cons in its info panel. In the **editor**, the part's right-click menu (PAW) will show estimated **charge and discharge rates** for that subtype. In **flight**, you'll see the battery's current status and **conversion rate**, along with other useful informations like bettery health, state of charge etc. See also the [Graphs](https://github.com/Rjoande/RealBattery/wiki/Battery-Comparison-Graphs) in this Wiki for a quick comparison.
+You can find a summary of each subtype's key traits and pros/cons in its info panel. In the **editor**, the part's right-click menu (PAW) will show estimated **charge and discharge rates** for that subtype. In **flight**, you'll see the battery's current status and **conversion rate**, along with other useful informations like bettery health, state of charge etc. See also the [Comparison Graphs](https://github.com/Rjoande/RealBattery/wiki/Comparison-Graphs) in this Wiki for a quick overview.
 
 ### Discharge, Recharge, and Power Spikes
 When a part needs `Electric Charge` – like a light, a reaction wheel, or an antenna – it draws from the ship's shared EC pool. The drain is usually distributed evenly across all connected parts.
