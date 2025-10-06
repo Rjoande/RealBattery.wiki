@@ -20,7 +20,7 @@ The table shows what you may expect on a _Z-100_ battery pack. Anyway, note that
 |Solid State|Experimental Electrics / Experimental Electrical Systems|18.00|9.00|10,000|Proposed chemistry, it is expected to withstand thousands of cycles and be more resistant to heat.|
 |Hafnium-178m2|Experimental Electrics / Exotic Electrical Systems|24.00|120.00|_primary_|Speculative technology for induced nuclear decay, halfway between an RTG and a nuclear reactor. Inspired from the [Hafnium controversy](https://en.m.wikipedia.org/wiki/Hafnium_controversy).|
 
-> See also the [Comparison Graphs](https://github.com/Rjoande/RealBattery/wiki/Battery-Comparison-Graphs) for a quick overview.
+> See also the [Comparison Graphs](https://github.com/Rjoande/RealBattery/wiki/Comparison-Graphs) for a quick overview.
 
 # Gameplay Notes
 
