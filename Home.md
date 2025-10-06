@@ -1,6 +1,6 @@
-# Welcome to the RealBattery wiki!
+# Welcome to the _RealBattery_ Wiki!
 
-**RealBattery** is a realism-oriented plugin that changes how electric power works in Kerbal Space Program. In stock KSP, _Electric Charge_ (EC) is treated as a simple, instantly available pool of energy. Once you have enough EC in your vessel, any system can draw from it at any rate, without limitation. This makes electricity feel more like a passive resource than a real engineering concern.
+_**RealBattery**_ is a realism-oriented plugin that changes how electric power works in Kerbal Space Program. In stock KSP, _Electric Charge_ (EC) is treated as a simple, instantly available pool of energy. Once you have enough EC in your vessel, any system can draw from it at any rate, without limitation. This makes electricity feel more like a passive resource than a real engineering concern.
 
 ## Philosophy
 
@@ -17,12 +17,12 @@ This brings meaningful consequences to mission planning: a spacecraft that store
 |EC is instantly available|EC is limited by per-part output rate|
 |No energy delivery simulation|Power flow is simulated per battery|
 |EC storage = energy + power|Separated: SC = stored energy, EC = available power|
-|Design is about "how much EC"|Design must consider "how much EC" **and** "how fast"|
+|Design is about "how much EC"|Design must consider "how much" _and_ "how fast"|
 |All batteries are generic|Batteries have distinct characteristics and tech levels|
 
 ## What It Changes
 
-* **Electric Charge** becomes a **dynamic resource**: it can fluctuate based on how much power is being delivered, not just stored.
-* **StoredCharge** tracks actual energy reserves, while **Electric Charge** reflects moment-to-moment power delivery.
+* `Electric Charge` becomes a **dynamic resource**: it can fluctuate based on how much power is being delivered/consumed, not just stored.
+* `StoredCharge` tracks actual energy reserves, while `Electric Charge` reflects moment-to-moment power delivery.
 * Battery design, solar array planning, and redundancy become key gameplay considerations.
 * Different battery types behave differently, reflecting real-world chemistry and usage.
