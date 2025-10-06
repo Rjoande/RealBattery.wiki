@@ -20,6 +20,8 @@ The table shows what you may expect on a _Z-100_ battery pack. Anyway, note that
 |Solid State|Experimental Electrics / Experimental Electrical Systems|18.00|9.00|10,000|Proposed chemistry.|
 |Hafnium-178m2|Experimental Electrics / Exotic Electrical Systems|24.00|120.00|_non rech._|Speculative technology. Inspired from the [Hafnium controversy](https://en.m.wikipedia.org/wiki/Hafnium_controversy).|
 
+> See also the [Comparison Graphs](https://github.com/Rjoande/RealBattery/wiki/Battery-Comparison-Graphs) for a quick overview.
+
 # Gameplay Notes
 
 - Each part containing EC (except fuel cells and nuclear reactors) now includes a `RealBattery` module, allowing it to use more realistic power behavior.
@@ -27,6 +29,6 @@ The table shows what you may expect on a _Z-100_ battery pack. Anyway, note that
 Always refer to the **B9PartSwitch tooltip** in the editor: it shows the exact performance of each battery subtype as configured in that specific part, including energy capacity, power limits, and efficiency.
 - Battery types are tied to **tech upgrades** in _Career_ and _Science_ mode. You must unlock them by purchasing the upgrade from the **R&D facility** after researching the relevant tech node.
 - Once unlocked, battery types appear as **subtypes** using **B9PartSwitch**.
-- B9PartSwitch will automatically select **the most advanced battery type available**, but you can manually select older types to suit mission-specific needs (e.g., longer duration vs. higher discharge rate).
+- _B9PartSwitch_ will automatically select **the most advanced battery type available**, but you can manually select older types to suit mission-specific needs (e.g., longer duration vs. higher discharge rate).
 
 > **Important:** Due to a technical limitation, battery performance stats **do not update** in the part info panel when changing subtype in the editor. To apply the changes correctly, you must **clone the part** (`Alt+click`) and place it again. Saving and reloading the craft in the VAB/SPH also works. See the [FAQs](https://github.com/Rjoande/RealBattery/wiki/Troubleshooting-&-FAQ#battery-stats-dont-update-when-switching-types-in-the-vabsph-whats-going-on) for more.
