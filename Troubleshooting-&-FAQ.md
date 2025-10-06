@@ -4,13 +4,13 @@
 
 ### Why don't battery stats update when I switch subtypes in the editor?
 
-When changing battery subtype using B9PartSwitch in the VAB/SPH, the part’s stats (mass, cost, charge/discharge rate) may not refresh right away.
+When changing battery subtype using B9PartSwitch in the VAB/SPH, the part's stats (mass, cost, charge/discharge rate) may not refresh right away.
 
 **How to fix it:**
 - Clone the part with `Alt+Click` and place it again
 - Or save and reload the vessel
 
-> Don’t worry — launching the vessel will always apply the correct stats automatically.
+> Launching the vessel will always apply the correct stats automatically. Fixes are on the way too.
 
 ### My background vessel kept working for days even though the batteries were almost empty. Why?
 
@@ -22,18 +22,11 @@ As a result, background modules like **SCANsat** or **ISRU** may continue functi
 
 > This behavior cannot be fully prevented, but a workaround is in development.
 
-### The discharge timer in the PAW said I had hours left, but the battery ran out much faster in the background. What happened?
+### [SOLVED] The discharge timer in the PAW said I had hours left, but the battery ran out much faster in the background. What happened?
 
-Background simulation uses estimated input/output values and is **not always accurate**.
+This issue have been solved as of `v2.2.4`. Anyway, simulation may still be inaccurate for **very short timespans** and **weird orbits**. If you need support, enable the **Debug logs** in the `Difficulty Setting` and provide your `Player.log` file.
 
-For example, it can **overestimate consumption** or **production**, especially when:
-- The vessel is landed on a body with a long day (e.g., Mun)
-- The orbit is highly elliptical (e.g., Molniya, HALO)
-- The last snapshot was taken recently
-
-> In general, background simulation is reliable over long durations, but short-term estimates can be off. Improvements are on the way.
-
-### My battery won’t charge or discharge even though it should. What can I do?
+### My battery won't charge or discharge even though it should. What can I do?
 
 This can occasionally happen with **complex or heavily modded vessels**. If a battery seems stuck:
 
@@ -41,18 +34,18 @@ This can occasionally happen with **complex or heavily modded vessels**. If a ba
 - Check its **health** — degraded batteries may lose functionality  
 - Try a **quick save and quick load** to reset internal states
 
-If it's still not working, enable **Verbose Logging** in the Difficulty Settings and include your `Player.log` when reporting the issue.
+If it's still not working, enable **Runtime Logs** in the `Difficulty Settings` and include your `Player.log` file when reporting the issue.
 
-### My batteries overheat too fast when using SystemHeat. Why?
+### My batteries overheat too fast when using _SystemHeat_. Why?
 
-RealBattery integrates with SystemHeat and applies **thermal effects** based on charge/discharge activity and battery health.
+RealBattery integrates with _SystemHeat_ and applies **thermal effects** based on charge/discharge activity and battery health.
 
 **Tips to prevent overheating:**
 - Add more **radiators**
-- Remember: heat increases when charging and when batteries are heavily worn
+- Remember: heat increases while recharging and when batteries are heavily worn
 - In the editor, preview heat output by adjusting the battery’s **Simulation Mode**
 
-> If needed, you can **disable thermal simulation** in the Difficulty Settings.
+> If needed, you can **disable thermal simulation** in the `Difficulty Settings`. Since `v2.3`, it will also be possible to switch to Stock heat system.
 
 ---
 
@@ -64,13 +57,13 @@ Yes, but be aware:
 * Some batteries may load as empty, requiring long recharge times.
 * Consider returning older ships for refit or launching replacements.
 
-### Can I uninstall RealBattery from an active save?
+### Can I uninstall _RealBattery_ from an active save?
 Uninstalling will trigger ModuleManager warnings (due to missing modules), but no major issues are expected. Always back up your save before removing any mod.
 
-### Is mod XYZ compatible with RealBattery?
+### Is mod XYZ compatible with _RealBattery_?
 
-RealBattery is generally compatible with most mods that use stock ElectricCharge.  
-However, background simulation currently supports only a **limited number of third-party modules** (e.g., SystemHeat, CryoTanks, Near Future Tech, SpaceDust, SCANsat...).
+_RealBattery_ is generally compatible with most mods that use stock `ElectricCharge`. 
+However, background simulation currently supports only a **limited number of third-party modules** (e.g., _SystemHeat, CryoTanks, Near Future Tech, SpaceDust, SCANsat_...).
 
 You can find the full list of supported modules in the [README](https://github.com/Rjoande/RealBattery?tab=readme-ov-file#external-mod-compatibility).
 
@@ -80,22 +73,22 @@ You can find the full list of supported modules in the [README](https://github.c
 ## Performance & Game Behavior
 
 ### Will this mod slow down my game?
-RealBattery introduces lightweight scripts that run continuously to simulate power behavior.
+_RealBattery_ introduces lightweight scripts that run continuously to simulate power behavior.
 Performance impact should be minimal on most systems, but very old PCs or vessels with large numbers of batteries and active scripted mods may experience slight slowdowns.
 
 ### Why do some batteries have very low SC values (like 0.8)?
-That’s normal. RealBattery uses real-world energy units:
+That’s normal. _RealBattery_ uses real-world energy units:
 `1 SC = 1 kWh = 3600 EC·s`
 This prevents unrealistic storage numbers and keeps advanced batteries within sane performance ranges.
 
 ## Customization & Feedback
 
 ### I want a new battery type / behavior – how?
-See the [planned features](https://github.com/Rjoande/RealBattery#planned-features) in the forum thread to see what's coming up in the future. If something’s still missing, feel free to suggest it! You can also try to make it by yourself: see the [For Modders](https://github.com/Rjoande/RealBattery/wiki/For-Modders) section of this wiki for documentation. 
+See the [planned features](https://github.com/Rjoande/RealBattery#planned-features) in the repository or forum thread to see what's coming up in the future. If something’s still missing, feel free to suggest it! You can also try to make it by yourself: see the [For Modders](https://github.com/Rjoande/RealBattery/wiki/For-Modders) section of this Wiki for documentation. 
 
-### This battery type/behavior isn’t realistic!
+### This battery type/behavior isn't realistic!
 Both the original author and current maintainer have aimed for a reasonable balance between realism and gameplay.
-If something feels off, check the planned features in the forum thread — chances are it’s already under consideration.
+If something feels off, check the planned features — chances are it's already under consideration.
 
 > 💡 **Want to contribute?** You're more than welcome! Whether it's configs, code, or documentation, every bit helps — just reach out on the forum or GitHub.
 
@@ -105,7 +98,7 @@ If something feels off, check the planned features in the forum thread — chanc
 **Found a bug?**
 
 1. Post in the [RealBattery Forum Thread](https://forum.kerbalspaceprogram.com/topic/227955-112x-realbattery-recharged-v2-realistic-battery-simulation/)
-1. Enable **verbose logging** in difficulty menu
+1. Enable **Debug logs** in `Difficulty Settings` (**don't** enable *Runtime logs* unless specifically asked by the devs!)
 1. Provide a **link** (e.g. Dropbox, Google Drive) with:
    * Screenshots
    * Your player.log file
