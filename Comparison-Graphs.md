@@ -10,8 +10,8 @@ Each axis of the radar chart corresponds to a different property. Values are nor
 
 | ![Thermal](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_T.png) | ![LeadAcid](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_PbAc.png) | ![NickelCadmium](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_NiCd.png) |
 | --- | --- | --- | 
-| ![NickelZinc](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_NiZn.png) | ![SilverZinc](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_AgZn.png) | ![NickelHydrogen](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_NiH2.png) |
+| ![SilverZinc](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_AgZn.png) | ![NickelZinc](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_NiZn.png) | ![NickelHydrogen](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_NiH2.png) |
 | ![KERBAGraph](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_ZEBRA.png) | ![LithiumIon](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_LiIon.png) | ![LithiumPolimer](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_LiPoly.png) | 
-| ![Graphene](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_C6.png) | ![SolidState](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_SSB.png) | ![Hafnium](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_Hf.png) |
+| ![Hafnium](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_Hf.png) | ![SolidState](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_SSB.png) | ![Graphene](https://github.com/Rjoande/RealBattery/blob/master/assets/images/radar/radar_C6.png) |
 
 > \* _**Silver-oxide**_ is not shown in the graph, as it is the primary (non-rechargeable) counterpart of the _Silver-zinc_ battery. Refer to the latter for comparison.
