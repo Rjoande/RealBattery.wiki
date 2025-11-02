@@ -1,6 +1,6 @@
 # Available Battery Types
 
-This table lists the battery chemistries currently included in RealBattery. Each type represents a distinct technological profile, with unique characteristics such as energy density, power output, efficiency, cost, and mass. Note that battery stats do not match real-world performance, as they have been nerfed to better align with KSP gameplay (in the best case, their stats are at the bottom-end of the real-world counterparts). 
+This table lists the battery chemistries currently included in _RealBattery_. Each type represents a distinct technological profile, with unique characteristics such as energy density, power output, efficiency, cost, and mass. Note that battery stats do not match real-world performance, as they have been nerfed to better align with KSP gameplay (in the best case, their stats are at the bottom-end of the real-world counterparts). 
 
 The table shows what you may expect on a _Z-100_ battery pack. Anyway, note that not all battery types are available in every part: each has been carefully assigned based on realism, gameplay balance, and the part’s role and tech level.
 
@@ -30,5 +30,3 @@ Always refer to the **B9PartSwitch tooltip** in the editor: it shows the exact p
 - Battery types are tied to **tech upgrades** in _Career_ and _Science_ mode. You must unlock them by purchasing the upgrade from the **R&D facility** after researching the relevant tech node.
 - Once unlocked, battery types appear as **subtypes** using **B9PartSwitch**.
 - _B9PartSwitch_ will automatically select **the most advanced battery type available**, but you can manually select older types to suit mission-specific needs (e.g., longer duration vs. higher discharge rate).
-
-> **Important:** Due to a technical limitation, battery performance stats **do not update** in the part info panel when changing subtype in the editor. To apply the changes correctly, you must **clone the part** (`Alt+click`) and place it again. Saving and reloading the craft in the VAB/SPH also works. See the [FAQs](https://github.com/Rjoande/RealBattery/wiki/Troubleshooting-&-FAQ#battery-stats-dont-update-when-switching-types-in-the-vabsph-whats-going-on) for more.
