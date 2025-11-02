@@ -2,25 +2,26 @@
 
 ## General Issues
 
-### Why don't battery stats update when I switch subtypes in the editor?
+### [SOLVED] Why don't battery stats update when I switch subtypes in the editor?
+This issue has been fixed in `v2.3`.
 
-When changing battery subtype using B9PartSwitch in the VAB/SPH, the part's stats (mass, cost, charge/discharge rate) may not refresh right away.
+### Why stage icons don't show up/disappear when I select the staging button in the editor?
+
+When changing battery _staged_ status in the VAB/SPH, the staging icon may not refresh immediately. This is a known KSP limitation for parts which not natively support staging mechanics.
 
 **How to fix it:**
 - Clone the part with `Alt+Click` and place it again
 - Or save and reload the vessel
-
-> Launching the vessel will always apply the correct stats automatically. Fixes are on the way too.
 
 ### My background vessel kept working for days even though the batteries were almost empty. Why?
 
 This is a known limitation of KSP: when a vessel is unloaded, ElectricCharge is not drained in the background.
 
 In effect, **KSP treats batteries like infinite generators** unless explicitly managed.  
-RealBattery correctly simulates StoredCharge (SC) depletion, but EC levels remain unchanged.  
+_RealBattery_ correctly simulates StoredCharge (SC) depletion, but EC levels remain unchanged.  
 As a result, background modules like **SCANsat** or **ISRU** may continue functioning even when SC has run out (and they won't stop until you return to the vessel).
 
-> This behavior cannot be fully prevented, but a workaround is in development.
+> This behavior cannot be fully prevented. Anyway, you will receive a notification when an unloaded vessel is out of power (or close to).
 
 ### [SOLVED] The discharge timer in the PAW said I had hours left, but the battery ran out much faster in the background. What happened?
 
@@ -67,8 +68,7 @@ However, background simulation currently supports only a **limited number of thi
 
 You can find the full list of supported modules in the [README](https://github.com/Rjoande/RealBattery?tab=readme-ov-file#external-mod-compatibility).
 
-> Support for additional modules is planned in future updates.
-
+---
 
 ## Performance & Game Behavior
 
