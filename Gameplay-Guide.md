@@ -19,9 +19,9 @@ Every battery slowly loses part of its charge when left unused for a long time. 
 ⚙️ The self-discharge feature can be disabled in the _Difficulty Settings_ menu.
 
 ## Battery Health & Life Cycles
-Even rechargeable batteries can only be charged and discharged a limited number of times. Each subtype's tooltip shows its total `life cycles`, i.e. the number of full charge/discharge cycles it can sustain while maintaining acceptable performance. Every charge or discharge gradually reduces the battery's health, resulting in lower Discharge Rate, higher heat production, and reduced storage capacity (SC). Performance loss is usually minor while the battery stays within its rated cycle count; by the end of that lifespan, its health will be around 80%. Beyond that point, the battery will still function, but its degradation will accelerate rapidly.
+Even rechargeable batteries can only be charged and discharged a limited number of times. Each subtype's tooltip shows its total `life cycles`, i.e. the number of full charge+discharge cycles it can sustain while maintaining acceptable performance. Every charge or discharge gradually reduces the battery's health, resulting in lower Discharge Rate, higher heat production, and reduced storage capacity (SC). Performance loss is usually minor while the battery stays within its rated cycle count; by the end of that lifespan, its health will be around 80%. Beyond that point, the battery will still function, but its degradation will accelerate rapidly.
 
-> ⚠️ Discharging a battery to 50% and then recharging it to 100% counts as one full cycle (0.50 + 0.50).<br />
+> 🔋 Discharging a battery from 100% to 0% and then recharging it back to 100% counts as **one** cycle.<br />
 💡 Primary (non-rechargeable) batteries have only one life cycle.<br />
 ⚙️ Battery wear can be disabled in the _Difficulty Settings_; if turned off, batteries will always stay at 100% health.
 
@@ -61,4 +61,6 @@ These batteries, slightly less powerful than lithium ones, have the unique advan
 > 💡 Because they can use heat alone to stay active, KERBA batteries work especially well when connected to systems that produce a lot of heat, such as ISRU units.
 
 ### Hafnium
-Hafnium batteries (Hf-178m2) are expensive, end-game cells which store an extraordinary amount of energy in a very small mass, making them ideal for compact, high-demand systems or long-duration missions where recharging isn't possible. They slowly release this energy through controlled nuclear isomer decay, providing consistent power output for months or even years. However, they are non-rechargeable and cannot be replaced during EVA: once depleted, the cell becomes inert.
+Hafnium batteries (Hf-178m2) are expensive, high-end cells which store an extraordinary amount of energy in a very small mass, making them ideal for compact, high-demand systems or long-duration missions where recharging isn't possible. They slowly release this energy through controlled nuclear isomer decay, providing consistent power output for months or even years. However, they are non-rechargeable and cannot be replaced during EVA: once depleted, the cell becomes inert. Hafnium cells also carry a low but non-zero risk of a spontaneous **R.I.P.** (_Radiation-Induced Pulse_) event, causing a self-runaway that rapidly releases all remaining energy as heat.
+
+> ⚙️ Hourly chance of self-runaway can be adjusted in the _Difficulty Settings_. Set '0' do disable this feature.
