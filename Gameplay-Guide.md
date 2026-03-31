@@ -64,3 +64,98 @@ These batteries, slightly less powerful than lithium ones, have the unique advan
 Hafnium batteries (Hf-178m2) are expensive, high-end cells which store an extraordinary amount of energy in a very small mass, making them ideal for compact, high-demand systems or long-duration missions where recharging isn't possible. They slowly release this energy through controlled nuclear isomer decay, providing consistent power output for months or even years. However, they are non-rechargeable and cannot be replaced during EVA: once depleted, the cell becomes inert. Hafnium cells also carry a low but non-zero risk of a spontaneous **R.I.P.** (_Radiation-Induced Pulse_) event, causing a self-runaway that rapidly releases all remaining energy as heat.
 
 > ⚙️ Hourly chance of self-runaway can be adjusted in the _Difficulty Settings_. Set '0' do disable this feature.
+
+---
+
+## Deep Space Missions
+
+In long-duration missions (years to decades), vessels that are not actively loaded are simulated in the background. During this time, batteries may slowly **self-discharge and recharge repeatedly** (float-charge cycles). Over very long periods, this can lead to significant **battery wear**, even if the vessel is otherwise stable. In extreme cases (e.g. interstellar transfers), batteries may arrive at destination **severely degraded or unusable**. This is not a bug, but a natural consequence of how realistic battery behavior is simulated over long timescales.
+
+### Deep Space Protection (Recommended)
+
+Starting from **v2.3.2**, RealBattery includes the **Deep Space Protection** option. When enabled (default in most difficulty settings), the game assumes that onboard systems:
+
+- Disconnect batteries during long coasting phases  
+- Avoid unnecessary float-charge cycles  
+- Recharge batteries only when needed (e.g. before maneuvers or arrival)
+
+In practice, this means:
+- Batteries are preserved during long heliocentric or interstellar trajectories  
+- Background wear is greatly reduced  
+- Energy systems behave more like a well-managed spacecraft
+
+> ⚠️ This is a **gameplay compromise**: it improves long-term balance at the cost of strict realism.
+
+### Hardcore Mode (Deep Space Protection OFF)
+
+If you prefer full realism, or play on higher difficulty settings, Deep Space Protection can be disabled. In this case, **battery management becomes a mission-critical design challenge**.
+
+#### 1. Choose the right battery chemistry
+
+Not all batteries are designed for long missions.
+
+- Prefer **late-game technologies** (e.g. *Graphene*, *Solid-State*)
+- Consider **[special-purpose batteries](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide#special-batteries)**:
+  - Thermal batteries  
+  - KERBA / Zebra-type systems  
+
+These options often:
+- Have lower self-discharge  
+- Are less affected by float-charge  
+- Or avoid cycling entirely (with trade-offs)
+
+> Note: Most RealBattery chemistries are based on real or emerging technologies: **they are not designed to last centuries**.
+
+#### 2. Bring SpareParts
+
+Battery degradation is not always avoidable.
+
+You can:
+- Restore batteries using **`SpareParts`**
+- Perform maintenance with an **Engineer on EVA**
+
+For long missions, it is strongly recommended to:
+- Carry enogh `SpareParts` reserves
+- Include at least one qualified engineer
+
+#### 3. Disable batteries during cruise
+
+A very effective strategy is to **manually disable batteries** after departure.
+
+This:
+- Prevents float-charge cycles  
+- Stops unnecessary wear  
+- Preserves battery life for critical phases  
+
+You can:
+- Use the PAW toggle  
+- Assign action groups for automation  
+
+However:
+
+> ⚠️ You must **re-enable batteries before you need them**.
+
+Since background simulation only updates when the vessel is loaded:
+- You need to **return to the vessel in advance**
+- Allow time for batteries to recharge before maneuvers
+
+#### 4. Rethink power architecture
+
+For deep-space missions, batteries should **not** be your primary energy source. Instead:
+
+- Use **solar panels** (heliocentric missions)
+- Use **nuclear reactors** (deep space / interstellar)
+
+Batteries should be treated as:
+- Backup systems  
+- Buffers for peak loads (burns, transmissions, emergencies)
+
+### Design Philosophy
+
+RealBattery encourages realistic mission planning:
+
+- Batteries degrade over time  
+- Long missions require redundancy and planning  
+- Power systems must be tailored to mission profile  
+
+For short missions, this is barely noticeable. For interplanetary and interstellar travel, it becomes a **core gameplay element**. Design accordingly, or be prepared to arrive powerless.
