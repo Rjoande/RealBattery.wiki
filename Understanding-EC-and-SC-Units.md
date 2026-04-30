@@ -15,29 +15,36 @@ This makes balancing tricky and obscures important differences – like whether 
 
 ## The RealBattery Approach
 
-To better reflect these distinctions, _RealBattery_ offers three naming schemes for Electric Charge and Stored Charge, each inspired by real-world units but adapted for Kerbal-scale gameplay. These are selectable via ModuleManager patches or config files:
+To better reflect these distinctions, _RealBattery_ includes two optional localization patches that rename Electric Charge and Stored Charge units. Both are opt-in and located in the `Extras/` folder of the installation.
 
 ### 1. **Stock Style (Default)**
 
+No patch applied.
+
 * **Electric Charge (EC)** = generic unit (1 EC = 1 kJ)
-* **Stored Charge (SC)** = capacity reservoir (1 SC = 3600 kJ)
+* **Stored Charge (SC)** = capacity reservoir (1 SC = 3600 kJ = 1 kWh)
 
 This keeps compatibility with stock UI and behavior. Good for casual play and compatibility with most mods.
 
-### 2. **Electric Current Mode**
+### 2. **EC-to-Current**
+
+Renames only the stock `ElectricCharge` resource label.
 
 * **Electric Current (EC)** = abstracted amperage
-* **Stored Charge (SC)** = battery capacity in ampere-hour
+* **Stored Charge (SC)** = battery capacity (unchanged label)
 
-This reflects the idea that high draw (amps) may exceed a battery's capacity to deliver current, even if it's not fully discharged.
+A lightweight change that hints at the current-delivery nature of the EC buffer without touching any other UI strings or mod compatibility.
 
-### 3. **Electric Power Mode**
+### 3. **EC-to-kW**
+
+A more comprehensive patch that relabels EC and SC throughout _RealBattery_'s own UI strings, and also covers _Near Future Electrical_, _SystemHeat_, and _DynamicBatteryStorage_ where applicable.
 
 * **Electric Current (kW)** = power
 * **Stored Charge (kWh)** = energy stored
 
-Best for players who want a more traditional engineering-style system. Particularly useful when thermal management is also involved (radiators, heat flow), since it aligns naturally with heat units like kW and kWt.
-> This may cause confusion when using *Near Future Electrical*, since its capacitors use a different SC/EC ratio (about 1:8).
+Best for players who want a traditional engineering-style system, particularly useful when thermal management is involved (radiators, heat flow), since kW aligns naturally with heat units.
+
+> ⚠️ This patch touches several third-party localization keys. If you use mods not covered by the patch, some EC labels may remain unchanged.
 
 ## Gameplay Balance Considerations
 
