@@ -1,358 +1,427 @@
-This guide explains how to customize a part with a specific set of battery types and how to create new battery types from scratch. A [full library](https://github.com/Rjoande/RealBattery/blob/master/RealBattery/GameData/RealBattery/library.md) of `subtypes` and `B9TankTypes` is available for reference, making it easy to copy all the necessary parameters into your own compatibility patches. Several `Module Manager` filters are also provided to help you target specific part types when writing patches.
+# For Modders
 
-## _RealBattery_ Module
-_RealBattery_ uses a custom module to manage the conversion between `StoredCharge` and `ElectricCharge`, and to interact with the vessel’s power system.
-In the original version of _RealBattery_, most parameters were hardcoded into the module logic. With _RealBattery Recharged_, the majority of these values can now be defined directly in part config files, dramatically expanding the potential for modders to customize and fine-tune battery behavior.
+This guide explains how to write _Module Manager_ patches for _RealBattery Recharged_ v3. It covers how to add battery support to a part, how to configure multiple chemistries via _B9PartSwitch_, and how to create entirely new battery chemistries using the centralized chemistry database.
 
-Below is an overview of the configurable parameters handled by the `RealBattery` module in `.cfg` files.
+A full library of [`SUBTYPE`]((https://github.com/Rjoande/RealBattery/blob/master/RealBattery/GameData/RealBattery/library.md)) blocks and [`B9_TANK_TYPE`](https://github.com/Rjoande/RealBattery/blob/master/GameData/RealBattery/settings/B9TankTypes.cfg) definitions is available for reference.
 
-| Field | Type | Description |
-|:---|:---|:---|
-| `BatteryTypeDisplayName` | `string` | Localized display name for the battery subtype shown in the UI (e.g., "Lead-acid", "NiCd"). |
-| `HighEClevel`         | `float` | Threshold ratio (0–1) above which the battery begins to charge from the vessel's EC pool. Values >1 disable charging, effectively making the battery primary (non-rechargeable). |
-| `LowEClevel`          | `float` | Threshold ratio (0–1) below which the battery begins to discharge into the vessel's EC pool. |
-| `Crate` | `float` | Defines the maximum continuous charge/discharge rate as a multiple of the battery’s total capacity. For example, 1.0 means the battery can be fully charged or discharged in one hour, 2.0 in half an hour, and so on. |
-| `SelfDischargeRate` | `float` | Percentage of SOC (State of Charge) lost per day due to passive self-discharge. Expected range: 0–1. |
-| `CycleDurability` | `int` | Number of full charge/discharge cycles after which battery performance degrades below 80% of nominal capacity. |
-| `ThermalLoss` | `float` | Fraction of EC per second (during charge or discharge) converted into heat. Expected range: 0–1. |
-| `TempOverheat` | `int` | Temperature threshold (in K) above which the battery starts accumulating wear faster. Loop target for SystemHeat. |
-| `TempRunaway` | `int` | Critical temperature (in K) above which thermal wear increases exponentially. |
-| `ChargeEfficiencyCurve` | `FloatCurve` | Defines the battery’s charging efficiency based on its current state of charge (SOC). Input: SOC (0–1), Output: charge rate multiplier (0–1). Setting all output values to 0 disables charging, simulating a primary (non-rechargeable) battery. |
+## What changed in v3
 
+In v2.x, every battery chemistry parameter (C-rate, thermal loss, cycle durability, etc.) had to be defined **inline** in each part's `MODULE[RealBattery]` block or in each `SUBTYPE/DATA` node. This meant that the same values were duplicated across every patch that used that chemistry.
 
-### Examples of _ChargeEfficiencyCurve_
-Efficiency increases up to 70% at 50% State-Of-Charge (SOC), then gradually decreases to 50% at full capacity.
+Starting from v3, all built-in chemistry parameters are defined in a single centralized file, `Chemistries.cfg`, using `REALBATTERY_CHEMISTRY` nodes. Parts reference a chemistry by setting `ChemistryID` in their `MODULE[RealBattery]` or `SUBTYPE/DATA` block. At runtime, the module resolves all parameters from the database, overriding any inline values.
+
 ```
-ChargeEfficiencyCurve
+// v3: one field replaces a dozen inline parameters
+DATA
 {
-   key = 0.0 0.55
-   key = 0.3 0.65
-   key = 0.5 0.70
-   key = 0.8 0.60
-   key = 1.0 0.50
+    ChemistryID = Li_ion
 }
 ```
 
-Curve for a **primary (non-rechargeable) battery**: efficiency is zero at all charge levels, effectively disabling recharging - best combined with `HighEClevel = 2`, forcing the script not to try charging it anyway.
+**Backward compatibility is fully preserved.** If `ChemistryID` is absent or unresolved, the module falls back to reading parameters inline from the part cfg, exactly as in v2.x. The optional **RealBattery Legacy Configs** package provides drop-in compatibility shims for third-party patches written for v2.x. However, if you distribute patches in your own mod, you are encouraged to migrate to `ChemistryID` when possible.
+
+---
+
+## The `RealBattery` Module
+
+Each part that uses _RealBattery_ must include the `RealBattery` module, along with both `ElectricCharge` and `StoredCharge` resources. Below is the complete list of configurable fields. When using `ChemistryID`, most of these are populated automatically from the database and do not need to be set manually.
+
+| Field | Type | Default | Description |
+|:---|:---|:---|:---|
+| `ChemistryID` | `string` | `""` | Key into the chemistry database. If set, all parameters below are loaded from `Chemistries.cfg`. |
+| `BatteryTypeDisplayName` | `string` | | Localized display name shown in the UI (e.g. `#LOC_RB_short_Li_ion`). |
+| `HighEClevel` | `float` | `0.95` | EC buffer ratio above which the battery charges. Values >1 disable charging (primary batteries). |
+| `LowEClevel` | `float` | `0.90` | EC buffer ratio below which the battery discharges. |
+| `Crate` | `float` | `1.0` | C-rate: how many full charges/discharges per hour at rated power. |
+| `SelfDischargeRate` | `double` | `0.01` | Fraction of SoC lost per day (or BatteryLife decay rate if `LifeDecay = true`). |
+| `CycleDurability` | `double` | `1000` | Full charge/discharge cycles before health drops below 80%. |
+| `ThermalLoss` | `double` | `0.15` | Heat (W) generated per EC/s of discharge rate. |
+| `TempOverheat` | `float` | `435` | Temperature (K) above which wear accelerates. SystemHeat loop targets 10K below this threshold. |
+| `TempRunaway` | `float` | `535` | Temperature (K) above which thermal runaway begins. Set to `99999` to make a chemistry immune. |
+| `RunawayHeatFactor` | `double` | `0.0` | Heat output during runaway (kW). If ≤0, defaults to the discharge rate. |
+| `FixedOutput` | `bool` | `false` | If `true`, the battery delivers a constant dischage rate output (thermal battery mode). |
+| `BatteryStaged` | `bool` | `false` | If `true`, the battery starts inactive and is activated via staging. |
+| `KeepWarmMode` | `string` | `"false"` | Thermal upkeep mode: `"false"` = none, `"warm"` = heater upkeep (e.g. KERBA, Mg\|\|Sb), `"cryo"` = cooling upkeep (e.g. SMES). |
+| `TempKeepWarmLo` | `float` | `500` | Lower threshold (K) for the KeepWarm state machine. |
+| `TempKeepWarmHi` | `float` | `600` | Upper threshold (K) for the KeepWarm state machine. |
+| `SelfRunaway` | `bool` | `false` | If `true`, enables hourly dice roll for spontaneous R.I.P. event. |
+| `RunawayBaseChance` | `double` | `0.0` | Base hourly probability of spontaneous runaway. |
+| `LifeDecay` | `bool` | `false` | If `true`, `SelfDischargeRate` decays `BatteryLife` instead of SoC (radioactive cells). |
+| `InfiniteCycles` | `bool` | `false` | If `true`, charge/discharge wear is completely skipped. |
+| `EvaRefurbishEnabled` | `bool` | `true` | Whether EVA refurbishment is allowed on this chemistry. |
+| `SparePartsPerKWh` | `double` | `10.0` | SpareParts cost per kWh of capacity for EVA refurbishment/upgrade. |
+| `EVAminLevel` | `int` | `0` | Minimum engineer star level required for EVA service (0–5). |
+| `EVAupgrade` | `string` | `""` | Target `SUBTYPE` name for EVA chemistry upgrade. Set to `"none"` to explicitly block upgrade. See [EVA upgrade chain](#eva-upgrade-chain) below. |
+| `ChargeEfficiencyCurve` | `FloatCurve` | | Maps SoC (0–1) to charge efficiency multiplier (0–1). All-zero values disable charging. |
+
+### ChargeEfficiencyCurve examples
+
+A typical rechargeable battery with efficiency peaking around 50% SoC:
 ```
 ChargeEfficiencyCurve
 {
-   key = 0.0 0.00
-   key = 1.0 0.00
+    key = 0.0 0.55
+    key = 0.3 0.65
+    key = 0.5 0.70
+    key = 0.8 0.60
+    key = 1.0 0.50
 }
 ```
 
-## Thermal Simulation and _SystemHeat_
+A non-rechargeable (primary) battery — combine with `HighEClevel = 2`:
+```
+ChargeEfficiencyCurve
+{
+    key = 0.0 0.0
+    key = 1.0 0.0
+}
+```
 
-Starting from `v2.3`, _SystemHeat_ is **no longer a hard dependency**.
-Players can freely choose between the **stock thermal system** and _SystemHeat_, even if the latter is installed.
-When _SystemHeat_ is enabled in the difficulty settings, _RealBattery_ will use it to simulate battery heat generation and dissipation through the thermal loops of your vessel.
-When **disabled**, _RealBattery_ falls back to the **stock thermal system**, applying heat directly to the part itself.
-This flexibility allows RealBattery to work seamlessly both in lightweight mod setups and in complex SystemHeat-based installations.
+---
 
-A built-in `ModuleManager` patch still detects whether _SystemHeat_ is available and, if active, automatically adds `ModuleSystemHeat` to every battery-enabled part — no manual edits are required.
+## Thermal Simulation and SystemHeat
+
+_SystemHeat_ is **not a hard dependency**. Players can choose between the stock thermal system and _SystemHeat_ in the difficulty settings. When _SystemHeat_ is active, a built-in _Module Manager_ patch automatically adds `ModuleSystemHeat` to every battery-enabled part. When disabled, heat is applied directly to the part's stock thermal model. No manual edits are required either way.
+
 For more information about _SystemHeat_, see its [official Wiki](https://github.com/post-kerbin-mining-corporation/SystemHeat/wiki).
 
-# Adding default Battery Types to a part
-All stock parts, and many from popular mods, are already configured with a set of battery chemistries that match their intended use in the real world. In addition, an automatic fallback patch assigns a plausible battery configuration to any part that hasn't been explicitly defined, based on its role (e.g., standalone battery, crew module, probe core).
+---
 
-## Preparation
-As explained in the [Gameplay Guide](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide), different battery types offer varying energy and power densities. However, there's another important factor to consider: **volumetric energy density** (Wh/L).
-This value is used when writing `ModuleManager` patches, particularly when using `B9PartSwitch` to switch between battery types.
+# Adding battery support to a part
 
-The idea is to work backward from a part's original `Electric Charge` capacity to estimate its physical volume. Based on in-game data, stock batteries have an average energy density of approximately **2.83 EC/L**. From this, we can derive a "base volume" by multiplying the `Electric Charge` amount by 0.3 (the precise conversion would be 0.353, but 0.3 is a cleaner approximation for patching purposes).
+All stock parts and many from popular mods are already configured. An automatic fallback patch also assigns a plausible battery configuration to any part that hasn't been explicitly defined. This section explains how to write your own patches.
+
+## Volume calculation
+
+_RealBattery_ uses **volume** to determine how much of each battery type can fit in a part. The base volume is derived from the part's original `Electric Charge` capacity using a conversion factor of 0.3:
 
 ```
 RBbaseVolume = #$/RESOURCE[ElectricCharge]/maxAmount$
 @RBbaseVolume *= 0.3
 ```
 
-You can compute this manually or using `ModuleCargoPart` and/or [KSP Part Volumes](https://forum.kerbalspaceprogram.com/topic/201354-112x-ksp-part-volumes/), but using the `RBbaseVolume` variable is especially helpful when writing patches for multiple parts.
+This variable is then used throughout the patch to compute resource amounts, mass, and cost.
 
-Each part that uses RealBattery must include the following:
-* The `ElectricCharge` resource
-* The `StoredCharge` resource
-* The `RealBattery` module
+## Single chemistry (no B9PartSwitch)
 
-These are automatically handled in most patches, but should be included manually in custom configurations.
+If a part should only have **one fixed chemistry**, you define the resource amounts and the `RealBattery` module directly. This approach has two variants depending on whether you use `ChemistryID` or inline parameters.
 
-## Adding a single Battery Type
-If the part (or set of parts) is intended to support only **one battery chemistry**, you’ll need to define the correct resource amounts and manually configure all relevant parameters in the `RealBattery` module.
+### Using ChemistryID (recommended)
 
-### Set resource amounts
-To determine the correct amount of resources, multiply `RBbaseVolume` by the `unitsPerVolume` value specified in the corresponding `B9_TANK_TYPE`.
-Let’s take a lithium-ion battery as an example:
+This is the simplest approach — reference a built-in chemistry by ID and let the database handle the rest:
 
 ```
-B9_TANK_TYPE
+@PART[myPart]
 {
-    name = Li_ion
-    tankMass = 0.004
-    tankCost = 12
-    RESOURCE
+    RBbaseVolume = #$/RESOURCE[ElectricCharge]/maxAmount$
+    @RBbaseVolume *= 0.3
+
+    @mass = 0
+    @cost = 0
+
+    @RESOURCE[ElectricCharge]
     {
-        name = ElectricCharge
-        unitsPerVolume = 0.8
+        @maxAmount = #$../RBbaseVolume$
+        @maxAmount *= 0.8          // from B9_TANK_TYPE Li_ion
+        @amount = #$../RBbaseVolume$
+        @amount *= 0.8
     }
     RESOURCE
     {
         name = StoredCharge
-        unitsPerVolume = 0.2
+        maxAmount = #$../RBbaseVolume$
+        @maxAmount *= 0.2          // from B9_TANK_TYPE Li_ion
+        amount = #$../RBbaseVolume$
+        @amount *= 0.2
+    }
+
+    MODULE
+    {
+        name = RealBattery
+        ChemistryID = Li_ion
     }
 }
 ```
 
-In your patch, you would write:
-```
-@RESOURCE[ElectricCharge]
-{
-    @maxAmount = #$../RBbaseVolume$
-    @maxAmount *= 0.8
-    @amount = #$../RBbaseVolume$
-    @amount *= 0.8
-}
-%RESOURCE
-{
-    %name = StoredCharge
-    %maxAmount = #$../RBbaseVolume$
-    @maxAmount *= 0.2
-    %amount = #$../RBbaseVolume$
-    @amount *= 0.2
-}
-```
+The `unitsPerVolume` values for EC and SC come from the matching `B9_TANK_TYPE` (in this case, `Li_ion`). For standalone battery parts, also set `mass` and `cost` using the tank type's `tankMass` and `tankCost` multiplied by `RBbaseVolume`.
 
-### Adjust `mass` and `cost` (standalone batteries only)
-If the part is a **standalone battery** (not, for example, a probe or crew module), you should also update the part’s `mass` and `cost` using the `tankMass` and `tankCost` values from the `tankType`:
-```
-@mass = #$/RBbaseVolume$
-@mass *= 0.004
+### Using inline parameters
 
-@cost = #$/mass$
-@cost *= 12
-```
+Inline parameters are still a valid alternative when you want to create a **unique chemistry variant for a single part** without adding a new `REALBATTERY_CHEMISTRY` node. This is what the official _RealBattery_ patches do for some _Bluedog Design Bureau_ parts (e.g. Redstone's Hg-Zn and AIMP's Ag-Cd batteries, which are historically accurate chemistries not worth adding to the global database).
 
-### Configure the `RealBattery` Module
-Finally — and most importantly — you must add the `RealBattery` module itself. Most values can be copied directly from the corresponding `DATA` section used in the battery `SUBTYPE` definition.
+In this case, omit `ChemistryID` and specify all parameters directly:
+
 ```
 MODULE
 {
     name = RealBattery
-    BatteryTypeDisplayName = #LOC_RB_short_Li_ion
+    BatteryTypeDisplayName = Hg-Zn
 
-    HighEClevel = 0.95
-    LowEClevel = 0.90
-    Crate = 1
+    HighEClevel = 2
+    LowEClevel  = 0.90
+    Crate       = 1
 
-    SelfDischargeRate = 0.01
-    CycleDurability = 1000
+    CycleDurability     = 1
+    SelfDischargeRate   = 0.025
+    EvaRefurbishEnabled = true
+    SparePartsPerKWh    = 5
 
-    ThermalLoss = 0.15
-    TempOverheat = 435
-    TempRunaway = 535
+    ThermalLoss         = 0.3
+    TempOverheat        = 370
+    TempRunaway         = 470
+    RunawayHeatFactor   = 1.5
+
+    FixedOutput         = false
+    BatteryStaged       = false
+    KeepWarmMode        = false
+    SelfRunaway         = false
+    RunawayBaseChance   = 0.0
+    LifeDecay           = false
+    InfiniteCycles      = false
+
+    ChargeEfficiencyCurve
+    {
+        key = 0.0 0.0
+        key = 1.0 0.0
+    }
+}
+```
+
+## Multiple chemistries (B9PartSwitch)
+
+To offer multiple battery variants on the same part, you add a `ModuleB9PartSwitch` module with `SUBTYPE` blocks. **When using B9PartSwitch, it is strongly recommended to use `ChemistryID`** rather than inline parameters, because inline parameters must be repeated in full inside every `SUBTYPE/DATA` node — the `MODULE[RealBattery]` block and all `SUBTYPE/DATA` nodes must use the same syntax.
+
+### Base patch structure
+
+The base patch adds the resources (with placeholder values from the first/default subtype), the `RealBattery` module, and the `ModuleB9PartSwitch` module:
+
+```
+@PART[myBattery]
+{
+    RBbaseVolume = #$/RESOURCE[ElectricCharge]/maxAmount$
+    @RBbaseVolume *= 0.3
+
+    @mass = 0
+    @cost = 0
+
+    @RESOURCE[ElectricCharge]
+    {
+        @maxAmount = #$../RBbaseVolume$
+        @maxAmount *= 0.8
+        @amount = #$../RBbaseVolume$
+        @amount *= 0.8
+    }
+    RESOURCE
+    {
+        name = StoredCharge
+        maxAmount = #$../RBbaseVolume$
+        @maxAmount *= 0.2
+        amount = #$../RBbaseVolume$
+        @amount *= 0.2
+    }
+
+    MODULE
+    {
+        name = RealBattery
+        ChemistryID = Li_ion
+        EVAupgrade  = SSB
+    }
+
+    MODULE
+    {
+        name = ModuleB9PartSwitch
+        moduleID = batterySwitch
+        uiGroupName = RealBatteryInfo            // setting uiGroup allows the B9PS selector to stay
+        uiGroupDisplayName = #LOC_RB_PAWgroup    // inside the "Battery Manager" group in the PAW
+        switcherDescription = #LOC_RB_batterySwitcherDescription
+        switcherDescriptionPlural = #LOC_RB_batterySwitcherDescriptionPlural
+        baseVolume = #$../RBbaseVolume$
+
+        SUBTYPE
+        {
+            name = Li_ion
+            title = #LOC_RB_title_Li_ion
+            descriptionSummary = #LOC_RB_descSum_Li_ion
+            descriptionDetail = #LOC_RB_descDet_Li_ion
+            tankType = Li_ion
+            // upgradeRequired = RB_UpgradeLiIon // omit on the default subtype
+            defaultSubtypePriority = 9
+            MODULE
+            {
+                IDENTIFIER
+                {
+                    name = RealBattery
+                }
+                DATA
+                {
+                    ChemistryID = Li_ion
+                    EVAupgrade  = SSB
+                }
+            }
+        }
+
+        SUBTYPE
+        {
+            name = SSB
+            title = #LOC_RB_title_SSB
+            descriptionSummary = #LOC_RB_descSum_SSB
+            descriptionDetail = #LOC_RB_descDet_SSB
+            tankType = SSB
+            upgradeRequired = RB_UpgradeSSB
+            defaultSubtypePriority = 12
+            MODULE
+            {
+                IDENTIFIER
+                {
+                    name = RealBattery
+                }
+                DATA
+                {
+                    ChemistryID = SSB
+                    EVAupgrade  = none
+                }
+            }
+        }
+    }
+}
+```
+
+### Key rules for subtypes
+
+- **The first/default subtype should not have `upgradeRequired`**, otherwise no battery will be available until the tech is unlocked.
+- **`SUBTYPE name` must match the `ChemistryID`** used in the `DATA` block. This convention is enforced throughout all official _RealBattery_ patches and is required for the EVA upgrade system to work correctly.
+- **`defaultSubtypePriority`** controls which subtype B9PS selects automatically. Higher value = preferred. Use the same priority values as the official patches for consistency.
+- **`tankType`** must reference a matching `B9_TANK_TYPE`. All built-in tank types are defined in `B9TankTypes.cfg`.
+- The full library of copyable `SUBTYPE` blocks is available in `library.md`.
+
+### EVA upgrade chain
+ 
+The `EVAupgrade` field in each `SUBTYPE/DATA` block defines the **next chemistry tier** that an engineer can upgrade to during EVA. It forms a one-way chain: e.g. `PbAc → NiCd → Li_ion → SSB → none`.
+ 
+```
+// PbAc can be upgraded to NiCd
+DATA { ChemistryID = PbAc;   EVAupgrade = NiCd; }
+ 
+// NiCd can be upgraded to Li_ion
+DATA { ChemistryID = NiCd;   EVAupgrade = Li_ion; }
+ 
+// Li_ion can be upgraded to SSB
+DATA { ChemistryID = Li_ion; EVAupgrade = SSB; }
+ 
+// SSB is the end of the chain
+DATA { ChemistryID = SSB;    EVAupgrade = none; }
+```
+ 
+Important details:
+ 
+- **`EVAupgrade` is the only field that must remain inline** in each `SUBTYPE/DATA` block: it is not part of `REALBATTERY_CHEMISTRY` and cannot be moved to the chemistry database. This is by design: the upgrade chain is a property of the _part's subtype list_, not of the chemistry itself, because different parts may offer different upgrade paths.
+- **`EVAupgrade` must be set explicitly to `"none"`** on subtypes that should not offer an upgrade. B9PartSwitch does not reset `DATA` fields that are absent from a subtype block. If omitted, the value from the previous subtype persists, which can cause unexpected upgrade paths.
+- The target subtype's **`upgradeRequired`** field (a native B9PS field) is automatically checked: the upgrade is blocked if the player hasn't researched the required tech node.
+- The **SpareParts cost** for an upgrade is calculated from the _target_ chemistry's `SparePartsPerKWh` multiplied by the battery's current SC capacity.
+- The **engineer level** requirement comes from the _target_ chemistry's `EVAminLevel`.
+---
+ 
+# Creating a new battery chemistry
+
+_RealBattery_ includes many real and speculative chemistries. If you want to create your own, you have two options.
+
+## Option 1: Chemistry database entry (recommended)
+
+Create a `REALBATTERY_CHEMISTRY` node in any `.cfg` file under `GameData/`. The module discovers chemistry nodes globally via `GameDatabase.Instance.GetConfigNodes()`, so you do not need to edit core _RealBattery_ files. The `ChemistryID` must be unique.
+
+```
+REALBATTERY_CHEMISTRY
+{
+    ChemistryID = MyCustomChem
+    displayName = My Custom Battery
+
+    HighEClevel         = 0.95
+    LowEClevel          = 0.90
+    Crate               = 1.5
+
+    CycleDurability     = 2000
+    SelfDischargeRate   = 0.005
+    EvaRefurbishEnabled = true
+    SparePartsPerKWh    = 8
+    EVAminLevel         = 0
+
+    ThermalLoss         = 0.10
+    TempOverheat        = 400
+    TempRunaway         = 500
+    RunawayHeatFactor   = 0
+
+    FixedOutput         = false
+    BatteryStaged       = false
+    KeepWarmMode        = false
+    TempKeepWarmLo      = 500
+    TempKeepWarmHi      = 600
+    SelfRunaway         = false
+    RunawayBaseChance   = 0.0
+    LifeDecay           = false
+    InfiniteCycles      = false
 
     ChargeEfficiencyCurve
     {
         key = 0.0 0.80
-        key = 0.3 0.85
-        key = 0.6 0.90
-        key = 0.85 0.85
+        key = 0.5 0.90
         key = 1.0 0.80
     }
 }
 ```
-> **Note:** Most battery subtypes do **not** explicitly include `HighEClevel` and `LowEClevel` values, unless they are **non-rechargeable** batteries (in which case `HighEClevel = 2`). These values can be omitted; the module will fall back to default thresholds if not provided. Anyway, **if you want to include both primary and rechargeable subtypes in the same part, it is advised to add `HighEClevel = 0.95` in all rechargeable subtypes to prevent errors**.
 
-## Adding multiple Battery Types
-To add **multiple battery variants** to a part using `B9PartSwitch`, the process is very similar to adding a single type. As before, you’ll need to calculate the `RBbaseVolume`, and add both the `StoredCharge` resource and the `RealBattery` module.
-
-These latter elements may use **placeholder or default values** since they will be overridden by each subtype at runtime. However, for **visual consistency in the editor**, it's recommended to copy the key values from the **first subtype** – especially `BatteryTypeDisplayName`, `Crate`, and optionally `HighEClevel` and `LowEClevel`.
-Other parameters (like durability, efficiency, thermal loss) do not show in the editor and can be omitted at this stage.
-
-So the first part of your patch will look very similar to the single-chemistry example:
-
-```
-RBbaseVolume = #$/RESOURCE[ElectricCharge]/maxAmount$
-@RBbaseVolume *= 0.3
-
-@mass = #$/RBbaseVolume$
-@mass *= 0.004
-
-@cost = #$/mass$
-@cost *= 12
-
-@RESOURCE[ElectricCharge]
-{
-    @maxAmount = #$../RBbaseVolume$
-    @maxAmount *= 0.8
-    @amount = #$../RBbaseVolume$
-    @amount *= 0.8
-}
-%RESOURCE
-{
-    %name = StoredCharge
-    %maxAmount = #$../RBbaseVolume$
-    @maxAmount *= 0.2
-    %amount = #$../RBbaseVolume$
-    @amount *= 0.2
-}
-MODULE
-{
-    name = RealBattery
-    BatteryTypeDisplayName = #LOC_RB_short_Li_ion
-    Crate = 1
-    HighEClevel = 0.95
-    LowEClevel = 0.90
-}
-```
-
-### B9PartSwitch Configuration
-You’ll now need to add the **main switch module**, which can be used as-is across parts:
-```
-MODULE
-{
-    name = ModuleB9PartSwitch
-    moduleID = batterySwitch
-    switcherDescription = #LOC_RB_batterySwitcherDescription
-    switcherDescriptionPlural = #LOC_RB_batterySwitcherDescriptionPlural
-    baseVolume = #$../RBbaseVolume$
-}
-```
-### Adding Subtypes
-Each subtype must then be defined inside `ModuleB9PartSwitch`. You can copy them directly from the [default library of subtypes](https://github.com/Rjoande/RealBattery/blob/master/RealBattery/GameData/RealBattery/library.md). The only required change is to **remove or comment out the** `upgradeRequired` **field from the first subtype**, otherwise no batteries may show up in the editor if the required tech node is not yet unlocked.
-
-In the following example, we define two subtypes: **Li-ion** (default in this part, no tech requirement) and **Solid State**:
-```
-SUBTYPE
-{
-    name = Li_ion
-    title = #LOC_RB_title_Li_ion
-    descriptionSummary = #LOC_RB_descSum_Li_ion
-    descriptionDetail = #LOC_RB_descDet_Li_ion
-    tankType = Li_ion
-    // upgradeRequired = RB_UpgradeLiIon
-    defaultSubtypePriority = 6
-    MODULE
-    {
-        IDENTIFIER
-        {
-            name = RealBattery
-        }
-        DATA
-        {
-            BatteryTypeDisplayName = #LOC_RB_short_Li_ion
-
-            SelfDischargeRate = 0.01
-            CycleDurability = 1000
-
-            ThermalLoss = 0.15
-            TempOverheat = 435
-            TempRunaway = 535
-
-            ChargeEfficiencyCurve
-            {
-                key = 0.0 0.80
-                key = 0.3 0.85
-                key = 0.6 0.90
-                key = 0.85 0.85
-                key = 1.0 0.80
-            }
-        }
-    }
-}
-SUBTYPE
-{
-    name = SSB
-    title = #LOC_RB_title_SSB
-    descriptionSummary = #LOC_RB_descSum_SSB
-    descriptionDetail = #LOC_RB_descDet_SSB
-    tankType = SSB
-    upgradeRequired = RB_UpgradeSSB
-    defaultSubtypePriority = 9
-    MODULE
-    {
-        IDENTIFIER
-        {
-            name = RealBattery
-        }
-        DATA
-        {
-            BatteryTypeDisplayName = #LOC_RB_short_SSB
-
-            Crate = 2
-
-            SelfDischargeRate = 0.003
-            CycleDurability = 10000
-
-            ThermalLoss = 0.05
-            TempOverheat = 470
-            TempRunaway = 570
-
-            ChargeEfficiencyCurve
-            {
-                key = 0.0 0.90
-                key = 0.2 0.95
-                key = 0.8 0.95
-                key = 1.0 0.90
-            }
-        }
-    }
-}
-```
-# Creating a new Battery Type
-_RealBattery_ includes many battery chemistries actually used in the aerospace industry, as well as some speculative or futuristic ones.
-However, if you'd like to create your **own custom battery type**, this section explains how to do it.
-
-## Define the Battery specs
-Start by choosing the specifications of your battery. The key parameters are:
-
-* **Energy density by mass** (Wh/kg)
-* **Energy density by volume** (Wh/L)
-* **Power density by mass** (W/kg)
-* **Cost** ($/kWh)
-* **Charge efficiency** (%)
-* **Self-discharge rate** (%/month)
-* **Cycle durability** (number of cycles)
-* **Thermal losses** (%)
-* **Overheat temperature** (°C)
-* **Thermal runaway threshold** (°C, optional)
-
-You can find real-world data for most battery chemistries online; consider that energy density and power density are sometimes also called *specific energy* and _specific power_. Alternatively, you’re free to invent your own specs for fictional, exotic, or intentionally overpowered ("cheaty") battery types.
-
-All of these parameters will need to be **converted into in-game values** for the config files. To make this easier, we provide a spreadsheet that does the math for you:
-
-> 📎 **Battery Balancing Calculator**: [Google Sheet](https://docs.google.com/spreadsheets/d/1jJz0-ooou9Y3JekuMjeCuorfAgMsxZ94BljgIO42sJY/edit?usp=sharing) | [GitHub](https://github.com/Rjoande/RealBattery/blob/master/RealBattery/RealBattery%20chemistry%20calculator.xlsx)
-
-⚠️ For balance reasons, all default RealBattery chemistries are **nerfed to approximately one-third** of their real-world energy and power values.
-The spreadsheet returns both **realistic** and **KSP-balanced** values. Also, _SystemHeat_ is highly responsive and unforgiving when it comes to heat buildup. To avoid excessive wear or runaway effects, it's recommended to set a relatively high `TempOverheat` and leave a wide gap between `TempOverheat` and `TempRunaway` (at least 50-100 K).
-
-## Write the Config
-Once you’ve defined and calculated all parameters, you can write the corresponding config blocks using the examples in the previous sections.
-
-If you plan to use your custom battery as a `B9PartSwitch subtype`, you must also define a matching `B9_TANK_TYPE`.
-Here’s a template you can copy and fill in:
+You must also define a matching `B9_TANK_TYPE` if the chemistry will be used as a B9PartSwitch subtype:
 
 ```
 B9_TANK_TYPE
 {
-    name =                 // Unique internal ID
-    primaryColor =         // HEX color for UI
-    secondaryColor =       // HEX color for UI
+    name = MyCustomChem
+    primaryColor = #336699
+    secondaryColor = #AACCEE
 
-    tankMass =             // Mass per unit volume (tons/L)
-    tankCost =             // Cost per unit mass (funds/L)
+    tankMass = 0.003           // tons per liter
+    tankCost = 15              // funds per liter
 
     RESOURCE
     {
         name = ElectricCharge
-        unitsPerVolume =   // Power capacity per unit volume (kW/L)
+        unitsPerVolume = 1.0   // kW per liter
     }
     RESOURCE
     {
         name = StoredCharge
-        unitsPerVolume =   // Energy capacity per unit volume (kWh/L)
+        unitsPerVolume = 0.25  // kWh per liter
     }
 }
-
 ```
 
-For more details on how `B9_TANK_TYPE` works, refer to the [official B9PartSwitch documentation](https://github.com/blowfishpro/B9PartSwitch/wiki).
+For more details on `B9_TANK_TYPE`, see the [official B9PartSwitch documentation](https://github.com/blowfishpro/B9PartSwitch/wiki).
+
+## Option 2: Inline parameters only
+
+If your custom chemistry is a one-off variant for a single part and does not need to be reusable across multiple parts or subtypes, you can define all parameters inline in the `MODULE[RealBattery]` block without creating a `REALBATTERY_CHEMISTRY` entry. See the [single chemistry with inline parameters](#using-inline-parameters) example above.
+
+## Balancing calculator
+
+All default _RealBattery_ chemistries are **nerfed to approximately one-third** of their real-world energy and power values for gameplay balance. A spreadsheet is available to help you convert real-world specs into in-game values:
+
+> 📎 **Battery Balancing Calculator**: [Google Sheet](https://docs.google.com/spreadsheets/d/1jJz0-ooou9Y3JekuMjeCuorfAgMsxZ94BljgIO42sJY/edit?usp=sharing) | [GitHub](https://github.com/Rjoande/RealBattery/blob/master/RealBattery/RealBattery%20chemistry%20calculator.xlsx)
+
+The spreadsheet returns both realistic and KSP-balanced values. Note that _SystemHeat_ is highly responsive; it is recommended to set a relatively high `TempOverheat` and leave a wide gap (at least 50–100 K) between `TempOverheat` and `TempRunaway`.
+
+---
+
+# Migrating from v2.x patches
+
+## For third-party mod authors
+
+If you distribute _RealBattery_ compatibility patches in your mod, the recommended migration path is:
+
+1. Replace all inline chemistry parameters in `SUBTYPE/DATA` nodes with a single `ChemistryID` field pointing to the matching built-in chemistry.
+2. In the base `MODULE[RealBattery]` block, keep only `ChemistryID` (and evantually add `EVAupgrade` if using B9PS); all other parameters can be removed.
+3. If you were using a custom chemistry that doesn't match any built-in ID, either create a `REALBATTERY_CHEMISTRY` node in your mod's configs, or keep using inline parameters.
+
+Patches that still use the v2.x inline syntax will continue to work without changes — the fallback mechanism is not deprecated.
+
+## Legacy Configs package
+
+For end users who have installed third-party mods with v2.x-era patches, the optional **RealBattery Legacy Configs** package provides compatibility shims that ensure those patches continue to work correctly. See the included `HOW_TO_INSTALL.txt` for installation instructions.
