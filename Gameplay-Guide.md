@@ -30,16 +30,20 @@ An active battery generates heat while charging or discharging. The amount of he
 
 > ⚙️ Thermal simulation can be disabled in the _Difficulty Settings_. You can also choose whether to use the stock heat system or _SystemHeat_, and whether to enable realistic runaway behavior; if disabled, batteries will simply behave as if they're suffering a very severe overheat.<br />
 💡 In the editor, use each battery’s _Simulation Mode_ to preview heat production during charge or discharge (requires [SystemHeat](https://github.com/post-kerbin-mining-corporation/SystemHeat)).<br />
-⚠️ _Thermal_ and _ZEBRA_ batteries are immune to runaway (and have a very good tolerance to overheat).
+⚠️ _Thermal_, _KERBA_, _VRFB_ and _Liquid Metal_ batteries are immune to runaway (and have a very good tolerance to overheat).
 
-### Engineers bonus & EVA replacement
+### Engineers & EVA Service
 
 Engineers can greatly extend the operational lifespan of batteries. Having an engineer on board slightly increases each battery's Discharge Rate while reducing wear and heat generation. The bonus scales with the engineer's level, up to +25% at level 5. If no engineers are present, batteries instead suffer a small -5% performance penalty.
 
-While on EVA, an engineer can also replace a battery pack. To do so, they must be within 2.5 meters of the battery, which must be turned off and cool enough (core or loop temperature below its Overheat threshold). The vessel must also have enough `Spare Parts` available (this resource is included in the [Community Resource Pack](https://github.com/UmbraSpaceIndustries/CommunityResourcePack), which is already a dependancy for _RealBattery_). Replacing a battery fully restores its health and charge.
+While on EVA, engineers can perform two types of service on batteries: **refurbishment** and **chemistry upgrade**. Both require the engineer to be within 2.5 meters of the battery, which must be turned off and cool enough (core or loop temperature below its Overheat threshold). The vessel must also have enough `Spare Parts` available (this resource is included in the [Community Resource Pack](https://github.com/UmbraSpaceIndustries/CommunityResourcePack), which is already a dependency for _RealBattery_). Some chemistries require a minimum engineer star level for both operations: higher-tier batteries demand more experienced engineers.
 
-> ⚙️ This feature can be disabled in the _Difficulty Settings_. It's designed to work seamlessly with [DangIt!](https://github.com/linuxgurugamer/DangIt), which also allows EVA repairs using _Spare Parts_ and provides certain parts (like command modules) with a small internal supply of them.<br />
-⚠️ _Thermal_ and _Hafnium_ batteries cannot be replaced.
+**Refurbishment** fully restores a battery's health and charge. The SpareParts cost scales with the battery's capacity (SC).
+
+**Chemistry upgrade** allows switching a battery to the next chemistry tier (e.g. NiCd → Li-ion). This also resets battery wear and health. To perform an upgrade, the target chemistry's tech node must have been researched and the corresponding upgrade purchased from the R&D facility. The SpareParts cost depends on the target chemistry and the battery's capacity.
+
+> ⚙️ EVA service can be disabled in the _Difficulty Settings_. It's designed to work seamlessly with [DangIt!](https://github.com/linuxgurugamer/DangIt), which also allows EVA repairs using _Spare Parts_ and provides certain parts (like command modules) with a small internal supply of them.<br />
+> ⚠️ Not all chemistries support EVA service. Thermal, isotopic (Hf-178m2 / Ho-166m), SMES and Liquid Metal (Mg||Sb) batteries cannot be refurbished or upgraded.
 
 ## Battery monitoring
 In flight, the PAW displays several useful details about the selected battery, such as its charge level and health status. In _Career_ and _Science_ modes, most of these readouts must be unlocked through the corresponding upgrades in the tech tree.
@@ -58,12 +62,21 @@ Thermal batteries are found only in certain avionics parts or probe cores. By de
 ### K.E.R.B.A.
 These batteries, slightly less powerful than lithium ones, have the unique advantage of never losing charge while idle and being completely immune to thermal runaway. However, when activated, they require a short warm-up period before becoming operational and must then be kept at temperature. To heat up and stay active, KERBA batteries consume an amount of EC equal to 5% of their Discharge Rate. If the core (or _SystemHeat_ loop) temperature rises above 600 K, they no longer need EC to stay warm. If the temperature drops below 500 K and no EC is available, the battery will begin a shutdown sequence. When turned off manually, it stops requiring EC or heat, but you must wait for the shutdown process to complete before turning it back on.
 
-> 💡 Because they can use heat alone to stay active, KERBA batteries work especially well when connected to systems that produce a lot of heat, such as ISRU units.
+### Liquid Metal (Mg||Sb)
+Molten-metal batteries operating at ~700–1000 K. Like KERBA batteries, they require EC upkeep to reach and maintain operating temperature. Above 1000 K they are self-sustaining; below 900 K they need full upkeep. They offer excellent cycle life (30,000) and high efficiency, but cannot be EVA-serviced and will freeze solid if they lose thermal support.
+
+> 💡 Because they can use heat alone to stay active, KERBA and Liquid Metal batteries work especially well when connected to systems that produce a lot of heat, such as ISRU units or nuclear reactors.
+
+### SMES (Superconducting Magnetic Energy Storage)
+The opposite of Liquid Metal: SMES must be kept below ~80 K to operate. It delivers extreme instantaneous power (60C) with zero cycle wear, but stores very little energy. If overheated above the operating threshold, its usable capacity is temporarily reduced (proportionally to temperature); this is fully restored once cooled. A one-time inbox alert is generated when thermal cap engages. SMES cannot be EVA-serviced.
 
 ### Hafnium
 Hafnium batteries (Hf-178m2) are expensive, high-end cells which store an extraordinary amount of energy in a very small mass, making them ideal for compact, high-demand systems or long-duration missions where recharging isn't possible. They slowly release this energy through controlled nuclear isomer decay, providing consistent power output for months or even years. However, they are non-rechargeable and cannot be replaced during EVA: once depleted, the cell becomes inert. Hafnium cells also carry a low but non-zero risk of a spontaneous **R.I.P.** (_Radiation-Induced Pulse_) event, causing a self-runaway that rapidly releases all remaining energy as heat.
 
-> ⚙️ Hourly chance of self-runaway can be adjusted in the _Difficulty Settings_. Set '0' do disable this feature.
+### Holmium
+Holmium cells (Ho-166m) are the interstellar-grade evolution of Hafnium technology. They share the same R.I.P. risk and non-rechargeable nature, but with a vastly longer half-life (~1,200 years vs ~31 years for Hafnium), making them ideal for missions spanning centuries. Like Hafnium, their capacity decays over time through radioactive decay of the `BatteryLife` parameter, but at a much slower rate (~84% remaining after 300 years). They cannot be EVA-serviced.
+
+> ⚙️ Risk of self-runaway can be adjusted in the _Difficulty Settings_. Set '0' do disable this feature.
 
 ---
 
@@ -73,7 +86,7 @@ In long-duration missions (years to decades), vessels that are not actively load
 
 ### Deep Space Protection (Recommended)
 
-Starting from **v2.3.2**, RealBattery includes the **Deep Space Protection** option. When enabled (default in most difficulty settings), the game assumes that onboard systems:
+Starting from `v2.3.2`, RealBattery includes the **Deep Space Protection** option. When enabled (default in most difficulty settings), the game assumes that onboard systems:
 
 - Disconnect batteries during long coasting phases  
 - Avoid unnecessary float-charge cycles  
@@ -94,17 +107,19 @@ If you prefer full realism, or play on higher difficulty settings, Deep Space Pr
 
 Not all batteries are designed for long missions.
 
-- Prefer **late-game technologies** (e.g. *Graphene*, *Solid-State*)
+- Prefer **late-game technologies** (e.g. *Graphene*, *Solid-State*, *VRFB*)
 - Consider **[special-purpose batteries](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide#special-batteries)**:
   - Thermal batteries  
-  - KERBA / Zebra-type systems  
+  - KERBA / LMB systems
+  - Isotopic cells (Hafnium, Holmium) for multi-decade or interstellar missions
+  - SMES for zero-wear peak-power buffering (if cryogenic cooling is affordable)
 
 These options often:
 - Have lower self-discharge  
 - Are less affected by float-charge  
 - Or avoid cycling entirely (with trade-offs)
 
-> Note: Most RealBattery chemistries are based on real or emerging technologies: **they are not designed to last centuries**.
+> Note: Most RealBattery chemistries are based on real or emerging technologies: **they are not designed to last centuries**. For interstellar missions, consider _Holmium-166m_ cells, which are specifically designed for this role.
 
 #### 2. Bring SpareParts
 
