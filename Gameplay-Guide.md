@@ -68,7 +68,12 @@ Molten-metal batteries operating at ~700–1000 K. Like KERBA batteries, they re
 > 💡 Because they can use heat alone to stay active, KERBA and Liquid Metal batteries work especially well when connected to systems that produce a lot of heat, such as ISRU units or nuclear reactors.
 
 ### SMES (Superconducting Magnetic Energy Storage)
-The opposite of Liquid Metal: SMES must be kept below ~80 K to operate. It delivers extreme instantaneous power (60C) with zero cycle wear, but stores very little energy. If overheated above the operating threshold, its usable capacity is temporarily reduced (proportionally to temperature); this is fully restored once cooled. A one-time inbox alert is generated when thermal cap engages. SMES cannot be EVA-serviced.
+
+The opposite of KERBA/Liquid Metal: SMES must be kept cryogenic temperature to operate. It delivers extreme near-instantaneous power (20C) with zero cycle wear, but stores very little energy.
+Unlike other batteries, SMES has a distinct startup and shutdown sequence that reflects real superconductor physics. **Shutting down an SMES drains its stored charge to zero** as the cryocooler winds down; restarting requires recharging from an external source before the battery can deliver power again. Both warmup and shutdown take longer on larger batteries.
+If overheated above the operating threshold, usable capacity is temporarily reduced proportionally to temperature; it is fully restored once cooled. A one-time inbox alert is generated when the thermal cap engages. SMES cannot be EVA-serviced.
+
+> ⚙️ With SystemHeat installed, SMES (and other cryo batteries) can optionally model their cryocooler as a fixed waste heat source instead of an EC drain, consistent with CryoTanks' thermal model. This can be enabled in the _Difficulty Settings_.
 
 ### Hafnium
 Hafnium batteries (Hf-178m2) are expensive, high-end cells which store an extraordinary amount of energy in a very small mass, making them ideal for compact, high-demand systems or long-duration missions where recharging isn't possible. They slowly release this energy through controlled nuclear isomer decay, providing consistent power output for months or even years. However, they are non-rechargeable and cannot be replaced during EVA: once depleted, the cell becomes inert. Hafnium cells also carry a low but non-zero risk of a spontaneous **R.I.P.** (_Radiation-Induced Pulse_) event, causing a self-runaway that rapidly releases all remaining energy as heat.
