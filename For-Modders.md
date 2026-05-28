@@ -28,7 +28,7 @@ Each part that uses _RealBattery_ must include the `RealBattery` module, along w
 
 | Field | Type | Default | Description |
 |:---|:---|:---|:---|
-| `ChemistryID` | `string` | `""` | Key into the chemistry database. If set, all parameters below are loaded from `Chemistries.cfg`. |
+| `ChemistryID` | `string` |  | Key into the chemistry database. If set, all parameters below are loaded from `Chemistries.cfg`. |
 | `BatteryTypeDisplayName` | `string` | | Localized display name shown in the UI (e.g. `#LOC_RB_short_Li_ion`). |
 | `HighEClevel` | `float` | `0.95` | EC buffer ratio above which the battery charges. Values >1 disable charging (primary batteries). |
 | `LowEClevel` | `float` | `0.90` | EC buffer ratio below which the battery discharges. |
@@ -36,8 +36,9 @@ Each part that uses _RealBattery_ must include the `RealBattery` module, along w
 | `SelfDischargeRate` | `double` | `0.01` | Fraction of SoC lost per day (or BatteryLife decay rate if `LifeDecay = true`). |
 | `CycleDurability` | `double` | `1000` | Full charge/discharge cycles before health drops below 80%. |
 | `ThermalLoss` | `double` | `0.15` | Heat (W) generated per EC/s of discharge rate. |
-| `TempOverheat` | `float` | `435` | Temperature (K) above which wear accelerates. SystemHeat loop targets 10K below this threshold. |
-| `TempRunaway` | `float` | `535` | Temperature (K) above which thermal runaway begins. Set to `99999` to make a chemistry immune. |
+| `TempOptimal` | `float` | `350` | SystemHeat target temperature. |
+| `TempOverheat` | `float` | `450` | Temperature (K) above which wear accelerates. |
+| `TempRunaway` | `float` | `550` | Temperature (K) above which thermal runaway begins. Set to `99999` to make a chemistry immune. |
 | `RunawayHeatFactor` | `double` | `0.0` | Heat output during runaway (kW). If ≤0, defaults to the discharge rate. |
 | `FixedOutput` | `bool` | `false` | If `true`, the battery delivers a constant dischage rate output (thermal battery mode). |
 | `BatteryStaged` | `bool` | `false` | If `true`, the battery starts inactive and is activated via staging. |
@@ -47,7 +48,7 @@ Each part that uses _RealBattery_ must include the `RealBattery` module, along w
 | `SelfRunaway` | `bool` | `false` | If `true`, enables hourly dice roll for spontaneous R.I.P. event. |
 | `RunawayBaseChance` | `double` | `0.0` | Base hourly probability of spontaneous runaway. |
 | `LifeDecay` | `bool` | `false` | If `true`, `SelfDischargeRate` decays `BatteryLife` instead of SoC (radioactive cells). |
-| `InfiniteCycles` | `bool` | `false` | If `true`, charge/discharge wear is completely skipped. |
+| `InfiniteCycles` | `bool` | `false` | If `true`, charge/discharge wear is replaced with a reversible thermal efficiency factor. |
 | `EvaRefurbishEnabled` | `bool` | `true` | Whether EVA refurbishment is allowed on this chemistry. |
 | `SparePartsPerKWh` | `double` | `10.0` | SpareParts cost per kWh of capacity for EVA refurbishment/upgrade. |
 | `EVAminLevel` | `int` | `0` | Minimum engineer star level required for EVA service (0–5). |
@@ -156,24 +157,31 @@ MODULE
 {
     name = RealBattery
     BatteryTypeDisplayName = Hg-Zn
+    title = Mercury-Zinc
+    descriptionSummary = <b>C-rate:</b> 0.5C\n<b>Thermal loss:</b> 30% (T° max: 420 K)\n<b>Self-discharge:</b> 2.5%/day\n<#FF0000>Not rechargeable</color>
+    descriptionDetail = Mercury-zinc batteries deliver an exceptionally flat discharge voltage, making them a preferred choice where output stability matters more than cycle life. Widely used in early space programs before environmental concerns made them largely obsolete. Still reliable. Still mercurial.
 
-    HighEClevel = 2
-    LowEClevel  = 0.90
-    Crate       = 1
+    HighEClevel         = 2
+    LowEClevel          = 0.90
+    Crate               = 0.5
 
     CycleDurability     = 1
     SelfDischargeRate   = 0.025
     EvaRefurbishEnabled = true
+    EVAminLevel         = 1
     SparePartsPerKWh    = 5
 
     ThermalLoss         = 0.3
-    TempOverheat        = 370
-    TempRunaway         = 470
+    TempOptimal         = 350
+    TempOverheat        = 420
+    TempRunaway         = 520
     RunawayHeatFactor   = 1.5
 
     FixedOutput         = false
     BatteryStaged       = false
     KeepWarmMode        = false
+    TempKeepWarmLo      = 500
+    TempKeepWarmHi      = 600
     SelfRunaway         = false
     RunawayBaseChance   = 0.0
     LifeDecay           = false
@@ -231,8 +239,8 @@ The base patch adds the resources (with placeholder values from the first/defaul
     {
         name = ModuleB9PartSwitch
         moduleID = batterySwitch
-        uiGroupName = RealBatteryInfo            // setting uiGroup allows the B9PS selector to stay
-        uiGroupDisplayName = #LOC_RB_PAWgroup    // inside the "Battery Manager" group in the PAW
+        uiGroupName = RealBatteryInfo            // setting uiGroup allows the B9PS selector to stay inside the "Battery Manager" group in the PAW
+        uiGroupDisplayName = #LOC_RB_PAWgroup
         switcherDescription = #LOC_RB_batterySwitcherDescription
         switcherDescriptionPlural = #LOC_RB_batterySwitcherDescriptionPlural
         baseVolume = #$../RBbaseVolume$
@@ -346,6 +354,7 @@ REALBATTERY_CHEMISTRY
     EVAminLevel         = 0
 
     ThermalLoss         = 0.10
+    TempOptimal         = 300
     TempOverheat        = 400
     TempRunaway         = 500
     RunawayHeatFactor   = 0
@@ -353,8 +362,8 @@ REALBATTERY_CHEMISTRY
     FixedOutput         = false
     BatteryStaged       = false
     KeepWarmMode        = false
-    TempKeepWarmLo      = 500
-    TempKeepWarmHi      = 600
+    TempKeepWarmLo      = 500 // placeholder if KeepWarmMode = false
+    TempKeepWarmHi      = 600 // placeholder if KeepWarmMode = false
     SelfRunaway         = false
     RunawayBaseChance   = 0.0
     LifeDecay           = false
@@ -379,7 +388,7 @@ B9_TANK_TYPE
     secondaryColor = #AACCEE
 
     tankMass = 0.003           // tons per liter
-    tankCost = 15              // funds per liter
+    tankCost = 10              // funds per liter
 
     RESOURCE
     {
