@@ -1,38 +1,45 @@
-# FAQ
+# Troubleshooting & FAQ
 
 ## General Issues
 
-### Why do staging icons not show up or disappear when I toggle the staging option in the editor?
+### Battery not charging or discharging
+*My battery won't charge or discharge even though it should. What can I do?*
 
-This issue has been largely fixed in v3. However, vessels saved with older versions may still show stale staging icons after updating.
+> ✅ The most common causes of this issue were fixed in v3.1.0. If you are on an older version, updating is recommended.
 
-**How to fix it:**
-- Save and reload the vessel in the editor
-- Or clone the part with `Alt+Click` and place it again
-
-### My background vessel kept working for days even though the batteries were almost empty. Why?
-
-This is a known limitation of KSP: when a vessel is unloaded, ElectricCharge is not drained in the background.
-
-In effect, **KSP treats batteries like infinite generators** unless explicitly managed.
-_RealBattery_ correctly simulates StoredCharge (SC) depletion, but EC levels remain unchanged.
-As a result, background modules like **SCANsat** or **ISRU** may continue functioning even when SC has run out (and they won't stop until you return to the vessel).
-
-> This behavior cannot be fully prevented. Anyway, you will receive a notification when an unloaded vessel is out of power (or close to)./<br>⚙️ Starting from v3, background simulation can be completely disabled in the advanced _Difficulty Settings_ for debugging purposes.
-
-### My battery won't charge or discharge even though it should. What can I do?
-
-This can occasionally happen with **complex or heavily modded vessels**. If a battery seems stuck:
+If it still occurs with complex or heavily modded vessels:
 
 - Make sure the battery is **enabled** in the PAW
-- Check its **health** — degraded batteries may lose functionality
+- Check its **health**: degraded batteries may lose functionality
 - Try a **quick save and quick load** to reset internal states
 
 If it's still not working, enable **Runtime Logs** in the `Difficulty Settings` and include your `Player.log` file when reporting the issue.
 
-### My batteries overheat too fast when using _SystemHeat_. Why?
+---
 
-RealBattery integrates with _SystemHeat_ and applies **thermal effects** based on charge/discharge activity and battery health.
+### Staging icons missing or disappearing
+*Why do staging icons not show up or disappear when I toggle the staging option in the editor?*
+
+This issue cannot be completely addressed due to how KSP deal with staged parts.
+ The only known method is to save and reload the vessel in the editor after you selected the desired option.
+
+---
+
+### Background vessel stayed active despite empty batteries
+*My background vessel kept working for days even though the batteries were almost empty. Why?*
+
+This is a known limitation of KSP: when a vessel is unloaded, `ElectricCharge` is not drained in the background. In effect, **KSP treats batteries like infinite generators** unless explicitly managed. _RealBattery_ correctly simulates `StoredCharge` (SC) depletion, but EC levels remain unchanged. As a result, background modules like **SCANsat** or **ISRU** may continue functioning even when SC has run out.
+
+> This behavior cannot be fully prevented. You will receive a notification when an unloaded vessel is out of power (or close to).<br />
+> ⚙️ Background simulation can be completely disabled in the advanced _Difficulty Settings_ for debugging purposes.<br />
+> ✅ In v3.1.0, a bug was fixed that caused low-power alarms to trigger incorrectly on vessels with a positive energy balance (e.g. solar-powered probes in sunlight).
+
+---
+
+### Batteries overheating too fast with SystemHeat
+*My batteries overheat too fast when using SystemHeat. Why?*
+
+RealBattery integrates with _SystemHeat_ and applies **thermal effects** based on charge/discharge activity and battery health. Starting from v3.1.0, each chemistry declares its own `TempOptimal` value, the target temperature reported to the SystemHeat loop. This improves compatibility with mixed-chemistry loops and reduces unwanted thermal interactions between parts.
 
 **Tips to prevent overheating:**
 - Add more **radiators**
@@ -41,15 +48,36 @@ RealBattery integrates with _SystemHeat_ and applies **thermal effects** based o
 
 > If needed, you can **disable thermal simulation** in the _Difficulty Settings_, or switch to the stock heat system.
 
-### My SMES battery lost capacity even though it wasn't damaged. Why?
+---
 
-If an SMES battery's temperature rises above its cryogenic operating threshold, its usable capacity is temporarily reduced proportionally to the temperature. This is not permanent damage — capacity is fully restored once the battery cools back down. You will receive a one-time inbox notification when this happens. Make sure you have enough radiators or active cooling to keep the SMES below ~80 K.
+### SMES lost capacity without damage
+*My SMES battery lost capacity even though it wasn't damaged. Why?*
 
-### I got a notification that a battery exploded on a vessel I wasn't controlling. What happened?
+> ✅ The SMES thermal model was overhauled in v3.1.0. If you are on an older version, the behavior described below may differ slightly.
 
-Isotopic batteries (Hf-178m2 and Ho-166m) have a small hourly chance of spontaneous runaway (R.I.P. event). This can also happen while the vessel is unloaded in the background. When it does, you receive an inbox message upon returning to that vessel. The chance can be adjusted (or set to 0) in the _Difficulty Settings_, and background self-runaway events can be independently toggled off under the advanced settings.
+SMES batteries require active cryogenic cooling to operate. The relevant threshold is the **cryocooler operating temperature** (~300 K, shown as `TempOptimal` in the chemistry database), not the physical temperature of the superconductor.
 
-### The EVA upgrade button doesn't appear, or says the tech is locked. Why?
+If the cryocooler temperature rises above this threshold, **usable capacity is temporarily reduced** proportionally to the temperature excess. This is not permanent: capacity is fully restored once the battery cools back down. A one-time inbox notification is sent when this happens.
+
+Additionally, if an SMES is **shut down**, its stored charge drains to zero as the cryocooler winds down. **Restarting requires recharging from an external source** before the battery can deliver power again.
+
+Make sure you have sufficient radiators or active cooling to keep the cryocooler below ~400 K.
+
+> ⚙️ With _SystemHeat_ installed, SMES cryocoolers can optionally be modelled as a fixed **waste heat source** instead of an EC drain. This can be enabled in the _Difficulty Settings_.
+
+---
+
+### Spontaneous battery explosion on unloaded vessel
+*I got a notification that a battery exploded on a vessel I wasn't controlling. What happened?*
+
+Isotopic batteries (Hf-178m2 and Ho-166m) have a small hourly chance of spontaneous runaway (R.I.P. event). This can also happen while the vessel is unloaded in the background. When it does, you receive an inbox message upon returning to that vessel.
+
+> ⚙️ The chance can be adjusted (or set to 0) in the _Difficulty Settings_. Background self-runaway events can be independently toggled off under the advanced settings.
+
+---
+
+### EVA upgrade button missing or locked
+*The EVA upgrade button doesn't appear, or says the tech is locked. Why?*
 
 EVA chemistry upgrades require three conditions to be met:
 
@@ -57,30 +85,42 @@ EVA chemistry upgrades require three conditions to be met:
 - The engineer must meet the **minimum star level** required by the target chemistry
 - The battery must be **turned off** and **cool enough** (below its Overheat threshold)
 
-Check all three if the button is missing or greyed out. Also note that not all chemistries support EVA service — Thermal, isotopic (Hf/Ho), SMES and Liquid Metal batteries cannot be refurbished or upgraded.
+Check all three if the button is missing or greyed out. Also note that not all chemistries support EVA service: Thermal, isotopic (Hf/Ho), SMES and Liquid Metal batteries cannot be refurbished or upgraded.
 
 ---
 
 ## Compatibility & Installation
 
-### Can I install this mod in an ongoing save?
+### Installing into an ongoing save
+*Can I install this mod in an ongoing save?*
 
-Yes. Chemistry parameters are not stored in save files, so updating from v2.x to v3 is safe. However, be aware that:
+Yes. Chemistry parameters are not stored in save files, so updating from v2.x to v3 is safe.
 
-* Existing vessels may lose power due to insufficient EC throughput, or have increased mass due to new battery weight
-* Some batteries may load as empty, requiring recharge time
-* Third-party patches written for v2.x remain functional via the optional **RealBattery Legacy Configs** package (see included `HOW_TO_INSTALL.txt`)
+When updating from **v3.0.x to v3.1.0**:
+- Core mechanics and chemistry operational parameters are fully compatible
+- Minor rebalancing (costs, EC/SC values) will only take effect on newly built vessels
+- EVA chemistry upgrades performed on existing vessels will apply the updated balance immediately
+
+When updating from **v2.x to v3.0+**, also be aware that:
+- Existing vessels may lose power due to insufficient EC throughput, or have increased mass due to new battery weight
+- Some batteries may load as empty, requiring recharge time
+- Third-party patches written for v2.x remain functional via the optional **RealBattery Legacy Configs** package (see included `HOW_TO_INSTALL.txt`)
 
 > Starting a new save is still recommended to enjoy the full tech progression.
 
-### Can I uninstall _RealBattery_ from an active save?
+---
+
+### Uninstalling from an active save
+*Can I uninstall RealBattery from an active save?*
 
 Uninstalling will trigger ModuleManager warnings (due to missing modules), but no major issues are expected. Always back up your save before removing any mod.
 
-### Is mod XYZ compatible with _RealBattery_?
+---
 
-_RealBattery_ is generally compatible with most mods that use stock `ElectricCharge`.
-However, background simulation currently supports only a **limited number of third-party modules** (e.g., _SystemHeat, CryoTanks, Near Future Tech, SpaceDust, SCANsat_...).
+### Compatibility with other mods
+*Is mod XYZ compatible with RealBattery?*
+
+_RealBattery_ is generally compatible with most mods that use stock `ElectricCharge`. However, background simulation currently supports only a **limited number of third-party modules** (e.g. _SystemHeat, CryoTanks, Near Future Tech, SpaceDust, SCANsat_...).
 
 You can find the full list of supported modules in the [README](https://github.com/Rjoande/RealBattery?tab=readme-ov-file#external-mod-compatibility).
 
@@ -88,31 +128,35 @@ You can find the full list of supported modules in the [README](https://github.c
 
 ## Performance & Game Behavior
 
-### Will this mod slow down my game?
+### Performance impact
+*Will this mod slow down my game?*
 
-_RealBattery_ introduces lightweight scripts that run continuously to simulate power behavior.
-Performance impact should be minimal on most systems, but very old PCs or vessels with large numbers of batteries and active scripted mods may experience slight slowdowns.
+_RealBattery_ introduces lightweight scripts that run continuously to simulate power behavior. Performance impact should be minimal on most systems, but very old PCs or vessels with large numbers of batteries and active scripted mods may experience slight slowdowns.
 
-### Why do some batteries have very low SC values (like 0.8)?
+---
 
-That's normal. _RealBattery_ uses real-world energy units:
-`1 SC = 1 kWh = 3600 EC·s`
-This prevents unrealistic storage numbers and keeps advanced batteries within sane performance ranges.
+### Very low SC values
+*Why do some batteries have very low SC values (like 0.8)?*
+
+That's normal. _RealBattery_ uses real-world energy units: `1 SC = 1 kWh = 3600 EC·s`. This prevents unrealistic storage numbers and keeps advanced batteries within sane performance ranges.
 
 ---
 
 ## Customization & Feedback
 
-### I want a new battery type / behavior — how?
+### Requesting new battery types or behaviors
+*I want a new battery type / behavior — how?*
 
-See the [planned features](https://github.com/Rjoande/RealBattery#planned-features) in the repository or forum thread to see what's coming up in the future. If something's still missing, feel free to suggest it! You can also try to make it yourself: see the [For Modders](https://github.com/Rjoande/RealBattery/wiki/For-Modders) section of this Wiki for documentation.
+If something's still missing, feel free to suggest it! You can also add it yourself: see the [For Modders](https://github.com/Rjoande/RealBattery/wiki/For-Modders) section of this Wiki for documentation.
 
-### This battery type/behavior isn't realistic!
+---
 
-Both the original author and current maintainer have aimed for a reasonable balance between realism and gameplay.
-If something feels off, check the planned features — chances are it's already under consideration.
+### Realism concerns
+*This battery type/behavior isn't realistic!*
 
-> 💡 **Want to contribute?** You're more than welcome! Whether it's configs, code, or documentation, every bit helps — just reach out on the forum or GitHub.
+Both the original author and the current maintainer have aimed for a reasonable balance between realism and gameplay. If something feels off, check the planned features — chances are it's already under consideration.
+
+> 💡 **Want to contribute?** You're more than welcome! Whether it's configs, code, or documentation, every bit helps. Just reach out on the forum or GitHub.
 
 ---
 
@@ -121,9 +165,10 @@ If something feels off, check the planned features — chances are it's already 
 **Found a bug?**
 
 1. Post in the [RealBattery Forum Thread](https://forum.kerbalspaceprogram.com/topic/227955-112x-realbattery-recharged-v2-realistic-battery-simulation/)
-1. Enable **Debug logs** in `Difficulty Settings` (**don't** enable *Runtime logs* unless specifically asked by the devs!)
-1. Provide a **link** (e.g. Dropbox, Google Drive) with:
-   * Screenshots
-   * Your `player.log` file and `modulemanager.log`
+2. Enable **Debug logs** in `Difficulty Settings` (**don't** enable *Runtime logs* unless specifically asked by the dev!)
+3. Provide a **link** (e.g. Dropbox, Google Drive) with:
+   - Screenshots
+   - Your `player.log` file and `modulemanager.log`
 
-> See [this guide](https://forum.kerbalspaceprogram.com/topic/198118-how-to-read-your-log-files/) for how to find your log files./<br>⚠️ **Note:** Please don't paste full logs directly into forum posts: they're hard to read and may be removed.
+> See [this guide](https://forum.kerbalspaceprogram.com/topic/198118-how-to-read-your-log-files/) for how to find your log files.<br />
+> ⚠️ **Note:** Please don't paste full logs directly into forum posts: they're hard to read and may be removed.
