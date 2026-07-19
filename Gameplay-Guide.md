@@ -67,6 +67,10 @@ Molten-metal batteries operating at ~700–1000 K. Like KERBA batteries, they re
 
 > 💡 Because they can use heat alone to stay active, KERBA and Liquid Metal batteries work especially well when connected to systems that produce a lot of heat, such as ISRU units or nuclear reactors.
 
+### V.R.F.B. (Vanadium Redox Flow Battery)
+
+Late-game stationary storage using liquid vanadium electrolyte tanks. Extremely low C-rate (0.1C) but essentially unlimited cycle life (40,000 cycles) and near-zero self-discharge. Immune to runaway. Ideal for large stations and long-duration vessels where the battery itself should never be the thing that wears out. Linking multiple VRFB cells on the same vessel raises each cell's effective C-rate (up to roughly triple the single-cell value), with diminishing returns past a handful of cells (no benefit to bolting on dozens).
+
 ### SMES (Superconducting Magnetic Energy Storage)
 
 The opposite of KERBA/Liquid Metal: SMES must be kept cryogenic temperature to operate. It delivers extreme near-instantaneous power (20C) with zero cycle wear, but stores very little energy.
@@ -74,6 +78,10 @@ Unlike other batteries, SMES has a distinct startup and shutdown sequence that r
 If overheated above the operating threshold, usable capacity is temporarily reduced proportionally to temperature; it is fully restored once cooled. A one-time inbox alert is generated when the thermal cap engages. SMES cannot be EVA-serviced.
 
 > ⚙️ With SystemHeat installed, SMES (and other cryo batteries) can optionally model their cryocooler as a fixed waste heat source instead of an EC drain, consistent with CryoTanks' thermal model. This can be enabled in the _Difficulty Settings_.
+
+### Q.E.T. (Quantum Energy Teleportation)
+
+Experimental high-power cells requiring active cryogenic cooling to maintain quantum coherence. Very high instantaneous C-rate (10C) and zero self-discharge, at the cost of a short cycle life (2,000 cycles) and no EVA servicing whatsoever. Like VRFB, linking multiple QET cells boosts each cell's effective C-rate towards a shared cap rather than compounding without limit.
 
 ### Hafnium
 Hafnium batteries (Hf-178m2) are expensive, high-end cells which store an extraordinary amount of energy in a very small mass, making them ideal for compact, high-demand systems or long-duration missions where recharging isn't possible. They slowly release this energy through controlled nuclear isomer decay, providing consistent power output for months or even years. However, they are non-rechargeable and cannot be replaced during EVA: once depleted, the cell becomes inert. Hafnium cells also carry a low but non-zero risk of a spontaneous **R.I.P.** (_Radiation-Induced Pulse_) event, causing a self-runaway that rapidly releases all remaining energy as heat.
