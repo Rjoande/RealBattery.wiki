@@ -54,6 +54,9 @@ Each part that uses _RealBattery_ must include the `RealBattery` module, along w
 | `EVAminLevel` | `int` | `0` | Minimum engineer star level required for EVA service (0–5). |
 | `EVAupgrade` | `string` | `""` | Target `SUBTYPE` name for EVA chemistry upgrade. Set to `"none"` to explicitly block upgrade. See [EVA upgrade chain](#eva-upgrade-chain) below. |
 | `ChargeEfficiencyCurve` | `FloatCurve` | | Maps SoC (0–1) to charge efficiency multiplier (0–1). All-zero values disable charging. |
+| `CrateScale` | `string` | `false` | Opt-in multi-cell C-rate scaling (see dedicated section below) |
+| `CrateScaleFactor` | `float` | `3.0` | Shared steepness/asymptote parameter for CrateScale curves. |
+| `RESOURCE_EXTRA` | - | - | Optional subnode to tie an additional resource consumption or production to RealBattery. |
 
 ### ChargeEfficiencyCurve examples
 
@@ -77,6 +80,52 @@ ChargeEfficiencyCurve
     key = 1.0 0.0
 }
 ```
+
+---
+
+### Multi-Cell C-Rate Scaling (CrateScale)
+
+Some chemistries are designed to behave as linked/paralleled cells: bolting more of them onto the same vessel should meaningfully change the group's peak throughput, without letting it explode or collapse. `CrateScale` opts a chemistry into this behavior.
+
+**Fields** (on `REALBATTERY_CHEMISTRY`, or inline in the part's `RealBattery` MODULE block):
+
+- **CrateScale** (string, default `"false"`): `"false"` | `"add"` | `"reduce"`
+- **CrateScaleFactor** (float, default `3.0`): shared steepness/asymptote parameter for both curves
+
+**Mechanic:** every `FixedUpdate`, `RealBatteryLoadMaster` counts `n` = the number of enabled batteries (`BatteryDisabled == false`) with `CrateScale != "false"` on the vessel, then scales each participating battery's `Crate` for that tick only (never persisted — the nominal value is restored right after). Both curves are neutral (`n=1` → no change):
+
+- `"add"` — saturating curve: `m(n) = 1 + (f-1)·(n-1)/(n-1+f)`. Per-cell C-rate approaches `f`× as `n` grows; total vessel throughput approaches `f×n×Crate` (linear, not quadratic).
+- `"reduce"` — hyperbolic curve: `m(n) = f/(n-1+f)`. Per-cell C-rate decays smoothly toward 0 as `n` grows, with no hard floor.
+
+Use `"add"` for chemistries meant to act like linked high-power cells that should get *more* capable in groups, within a cap (RealBattery's own QET and VRFB chemistries both use this). Use `"reduce"` for the opposite design intent — e.g. simulating shared/limited infrastructure where more parallel taps means less contribution per tap.
+
+`CrateScaleFactor` controls how aggressive the effect is: higher = higher ceiling for `add` / slower decay for `reduce`; lower = the curve saturates (or decays) sooner. The default `3.0` is what QET and VRFB use — no cfg override needed unless you want a stronger or weaker effect.
+
+See `DESIGN_CrateScale.md` in the repo root for the full curve derivation and comparison tables against alternative candidates.
+
+---
+
+### Auxiliary Resource Flows (RESOURCE_EXTRA)
+
+`RESOURCE_EXTRA` lets a chemistry tie an additional resource consumption or production to a battery's charge/discharge activity — e.g. a fuel-cell-style battery that consumes Hydrogen while discharging, or one that vents a byproduct gas while charging. It's fully optional and not currently used by any built-in RealBattery or RealBatteryExpansion chemistry: it exists as an extension point for third-party chemistry designers.
+
+Add one or more `RESOURCE_EXTRA` sub-nodes inside `REALBATTERY_CHEMISTRY` (or inline inside the part's `RealBattery` MODULE block, for one-off inline chemistries — both paths share the same parser):
+
+```
+RESOURCE_EXTRA
+{
+   name = Hydrogen // resource to consume/produce
+   ratio = 0.5 // resource units per unit of StoredCharge actually converted
+   mode = discharge // "charge" | "discharge" — which operation this entry is active during
+   type = input // "input" | "output"
+}
+```
+
+**Behavior:**
+- Multiple `RESOURCE_EXTRA` nodes are allowed per chemistry.
+- **Inputs are pre-flight gated**: if any active input can't be covered by the vessel's connected resources for the planned transfer this tick, the entire tick's charge/discharge is skipped atomically — no partial EC/SC movement. The battery simply idles until the input is available again, instead of half-transferring.
+- **Outputs are not gated** — if tanks are full or unreachable, the excess is silently dumped, same as stock KSP resource production.
+- Resource requests use each resource's own default flow mode, so crossfeed/decoupler settings are respected: a resource stranded on a non-communicating stage reads as unavailable for input purposes.
 
 ---
 
