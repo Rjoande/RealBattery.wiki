@@ -468,6 +468,28 @@ The spreadsheet returns both realistic and KSP-balanced values. Note that _Syste
 
 ---
 
+# Opting a part out of RealBattery (RB_ignore)
+
+Sometimes a part has `ElectricCharge` but must never be converted into a RealBattery, typically because it's conceptually a generator/reactor rather than an energy-storage device, and it doesn't happen to carry any of the stock modules the built-in filters already recognize (`ModuleEnginesFX`, `ModuleGenerator`, `ModuleResourceConverter`, `ModuleSystemHeatFissionReactor`, `ModuleCommand`).
+
+For these cases, add the `RB_ignore` marker module to the part in a patch that runs **before** RealBattery's own patches — `:FIRST[RealBattery]` is the simplest reliable choice:
+
+```
+@PART[myPartName]:FIRST[RealBattery]
+{
+   MODULE
+   {
+      name = RB_ignore
+   }
+}
+```
+
+Every patch shipped with RealBattery (the stock/mod-support patches and the three generic catch-alls) checks `!MODULE[RB_ignore]` before adding a battery, so a marked part is always skipped. This replaces the old manual workaround of adding a dummy `RealBattery` module and then removing it in an `:AFTER[...]` pass; you no longer need to do that.
+
+If you list multiple parts, use `|` (OR) between names rather than `,` — inside a `@PART[...]` name list `,` is also OR in ModuleManager, but `|` is the explicit form and avoids any ambiguity if the list is later merged with other conditions.
+
+---
+
 # Migrating from v2.x patches
 
 ## For third-party mod authors
