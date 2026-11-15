@@ -88,7 +88,7 @@ Late-game stationary storage using liquid vanadium electrolyte tanks. Extremely 
 
 ### SMES (Superconducting Magnetic Energy Storage)
 
-The opposite of KERBA/Liquid Metal: SMES must be kept cryogenic temperature to operate. It delivers extreme near-instantaneous power (20C) with zero cycle wear, but stores very little energy.
+The opposite of KERBA/Liquid Metal: SMES must be kept cryogenic temperature to operate. It delivers extreme near-instantaneous power (30C) with zero cycle wear, but stores very little energy.
 Unlike other batteries, SMES has a distinct startup and shutdown sequence that reflects real superconductor physics. **Shutting down an SMES drains its stored charge to zero** as the cryocooler winds down; restarting requires recharging from an external source before the battery can deliver power again. Both warmup and shutdown take longer on larger batteries.
 If overheated above the operating threshold, usable capacity is temporarily reduced proportionally to temperature; it is fully restored once cooled. A one-time inbox alert is generated when the thermal cap engages. SMES cannot be EVA-serviced.
 
