@@ -2,7 +2,7 @@
 
 This guide explains how to write _Module Manager_ patches for _RealBattery Recharged_ v3. It covers how to add battery support to a part, how to configure multiple chemistries via _B9PartSwitch_, and how to create entirely new battery chemistries using the centralized chemistry database.
 
-A full library of [`SUBTYPE`]((https://github.com/Rjoande/RealBattery/blob/master/RealBattery/GameData/RealBattery/library.md)) blocks and [`B9_TANK_TYPE`](https://github.com/Rjoande/RealBattery/blob/master/GameData/RealBattery/settings/B9TankTypes.cfg) definitions is available for reference.
+A full library of [`SUBTYPE`](https://github.com/Rjoande/RealBattery/blob/master/GameData/RealBattery/library.md) blocks and [`B9_TANK_TYPE`](https://github.com/Rjoande/RealBattery/blob/master/GameData/RealBattery/settings/B9TankTypes.cfg) definitions is available for reference.
 
 ## What changed in v3
 
@@ -18,7 +18,7 @@ DATA
 }
 ```
 
-**Backward compatibility is fully preserved.** If `ChemistryID` is absent or unresolved, the module falls back to reading parameters inline from the part cfg, exactly as in v2.x. The optional **RealBattery Legacy Configs** package provides drop-in compatibility shims for third-party patches written for v2.x. However, if you distribute patches in your own mod, you are encouraged to migrate to `ChemistryID` when possible.
+**Backward compatibility is fully preserved.** If `ChemistryID` is absent or unresolved, the module falls back to reading parameters inline from the part cfg, exactly as in v2.x. The optional **RealBattery Legacy Configs** package (see [below](#legacy-configs-package)) provides drop-in compatibility shims for third-party patches written for v2.x. However, if you distribute patches in your own mod, you are encouraged to migrate to `ChemistryID` when possible.
 
 ---
 
@@ -100,9 +100,6 @@ Some chemistries are designed to behave as linked/paralleled cells: bolting more
 Use `"add"` for chemistries meant to act like linked high-power cells that should get *more* capable in groups, within a cap (RealBattery's own QET and VRFB chemistries both use this). Use `"reduce"` for the opposite design intent — e.g. simulating shared/limited infrastructure where more parallel taps means less contribution per tap.
 
 `CrateScaleFactor` controls how aggressive the effect is: higher = higher ceiling for `add` / slower decay for `reduce`; lower = the curve saturates (or decays) sooner. The default `3.0` is what QET and VRFB use — no cfg override needed unless you want a stronger or weaker effect.
-
-See `DESIGN_CrateScale.md` in the repo root for the full curve derivation and comparison tables against alternative candidates.
-
 ---
 
 ### Auxiliary Resource Flows (RESOURCE_EXTRA)
@@ -126,6 +123,7 @@ RESOURCE_EXTRA
 - **Inputs are pre-flight gated**: if any active input can't be covered by the vessel's connected resources for the planned transfer this tick, the entire tick's charge/discharge is skipped atomically — no partial EC/SC movement. The battery simply idles until the input is available again, instead of half-transferring.
 - **Outputs are not gated** — if tanks are full or unreachable, the excess is silently dumped, same as stock KSP resource production.
 - Resource requests use each resource's own default flow mode, so crossfeed/decoupler settings are respected: a resource stranded on a non-communicating stage reads as unavailable for input purposes.
+- With **Kerbalism** installed, `RESOURCE_EXTRA` flows run through Kerbalism's resource system on loaded vessels, but are **not simulated on unloaded vessels** (see [Kerbalism](#kerbalism) below).
 
 ---
 
@@ -346,7 +344,7 @@ The base patch adds the resources (with placeholder values from the first/defaul
 ### Key rules for subtypes
 
 - **The first/default subtype should not have `upgradeRequired`**, otherwise no battery will be available until the tech is unlocked.
-- **`SUBTYPE name` must match the `ChemistryID`** used in the `DATA` block. This convention is enforced throughout all official _RealBattery_ patches and is required for the EVA upgrade system to work correctly.
+- **`SUBTYPE name` must match the `ChemistryID`** used in the `DATA` block. This convention is enforced throughout all official _RealBattery_ patches and is required for the EVA upgrade system to work correctly. Since v3.4.5, `ChemistryID` is also saved with the vessel; when loading a save made with an older version, RealBattery recovers it from the part's prefab or, failing that, from the current B9PS subtype name, which only works if the two match.
 - **`defaultSubtypePriority`** controls which subtype B9PS selects automatically. Higher value = preferred. Use the same priority values as the official patches for consistency.
 - **`tankType`** must reference a matching `B9_TANK_TYPE`. All built-in tank types are defined in `B9TankTypes.cfg`.
 - The full library of copyable `SUBTYPE` blocks is available in `library.md`.
@@ -462,9 +460,32 @@ If your custom chemistry is a one-off variant for a single part and does not nee
 
 All default _RealBattery_ chemistries are **nerfed to approximately one-third** of their real-world energy and power values for gameplay balance. A spreadsheet is available to help you convert real-world specs into in-game values:
 
-> 📎 **Battery Balancing Calculator**: [Google Sheet](https://docs.google.com/spreadsheets/d/1jJz0-ooou9Y3JekuMjeCuorfAgMsxZ94BljgIO42sJY/edit?usp=sharing) | [GitHub](https://github.com/Rjoande/RealBattery/blob/master/RealBattery/RealBattery%20chemistry%20calculator.xlsx)
+> 📎 **Battery Balancing Calculator**: [Google Sheet](https://docs.google.com/spreadsheets/d/1jJz0-ooou9Y3JekuMjeCuorfAgMsxZ94BljgIO42sJY/edit?usp=sharing) | GitHub copy: _under maintenance, coming back soon_
 
 The spreadsheet returns both realistic and KSP-balanced values. Note that _SystemHeat_ is highly responsive; it is recommended to set a relatively high `TempOverheat` and leave a wide gap (at least 50–100 K) between `TempOverheat` and `TempRunaway`.
+
+---
+
+# Integrating from code
+
+## Reading power data (RealBatteryPowerLedger)
+
+A vessel that draws power through the normal KSP resource system (`Part.RequestResource` on `ElectricCharge`) already works with _RealBattery_, with no integration code: the batteries cover any deficit on the vessel every physics tick.
+
+`RealBatteryPowerLedger` is for the cases that live loop can't reach: mods that keep their own energy accounting while a vessel is unloaded (e.g. a rover autopilot), or that want to display vessel-wide battery data. It is a **reporting** contract, not a command one: you can read capacity, stored energy, net rate and time to depletion, and report energy your mod has already consumed; you can't ask RealBattery to hand energy over on demand. Everything is in plain `ElectricCharge` units.
+
+- Current version: **ContractVersion 4** (additive only: methods from earlier versions never change).
+- No compile-time reference to `RealBattery.dll` is needed: copy [`RealBatteryPowerLedgerWrapper.cs`](https://github.com/Rjoande/RealBattery/blob/master/source/RealBatteryPowerLedgerWrapper.cs) into your mod, call `Init()` once, then use its static methods. They return `0.0` when RealBattery isn't installed.
+- Full method reference and rules: [`RealBatteryPowerLedger.md`](https://github.com/Rjoande/RealBattery/blob/master/source/RealBatteryPowerLedger.md).
+
+## Kerbalism
+
+When [Kerbalism](https://github.com/Kerbalism/Kerbalism) is installed (v3.4.5 and later), _RealBattery_ hands its batteries over to Kerbalism's resource simulation. What this means for other mods:
+
+- `ElectricCharge` delivered or absorbed by the batteries goes through Kerbalism, under the broker name **`RealBattery`**.
+- `StoredCharge` is kept **out of** Kerbalism's resource cache (its flow is disabled on every battery part): don't treat it as a flowing resource or try to draw from it.
+- Unloaded vessels are simulated by Kerbalism through RealBattery's `BackgroundUpdate` hook. RealBattery's own background estimate is off, so the ledger's time-to-empty methods return no estimate (`NaN`) in this mode.
+- `RESOURCE_EXTRA` flows and Deep-space protection are not applied on unloaded vessels.
 
 ---
 
@@ -497,11 +518,11 @@ If you list multiple parts, use `|` (OR) between names rather than `,` — insid
 If you distribute _RealBattery_ compatibility patches in your mod, the recommended migration path is:
 
 1. Replace all inline chemistry parameters in `SUBTYPE/DATA` nodes with a single `ChemistryID` field pointing to the matching built-in chemistry.
-2. In the base `MODULE[RealBattery]` block, keep only `ChemistryID` (and evantually add `EVAupgrade` if using B9PS); all other parameters can be removed.
+2. In the base `MODULE[RealBattery]` block, keep only `ChemistryID` (and possibly add `EVAupgrade` if using B9PS); all other parameters can be removed.
 3. If you were using a custom chemistry that doesn't match any built-in ID, either create a `REALBATTERY_CHEMISTRY` node in your mod's configs, or keep using inline parameters.
 
 Patches that still use the v2.x inline syntax will continue to work without changes — the fallback mechanism is not deprecated.
 
 ## Legacy Configs package
 
-For end users who have installed third-party mods with v2.x-era patches, the optional **RealBattery Legacy Configs** package provides compatibility shims that ensure those patches continue to work correctly. See the included `HOW_TO_INSTALL.txt` for installation instructions.
+For end users who have installed third-party mods with v2.x-era patches, the optional **RealBattery Legacy Configs** package provides compatibility shims that ensure those patches continue to work correctly. It is no longer shipped with current releases: the last available copy is `RealBattery_v3LegacyConfigs.zip`, attached to the [v3.0.0 release](https://github.com/Rjoande/RealBattery/releases/tag/v3.0.0). See the included `HOW_TO_INSTALL.txt` for installation instructions.
