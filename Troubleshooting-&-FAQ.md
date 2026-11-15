@@ -13,15 +13,16 @@ If it still occurs with complex or heavily modded vessels:
 - Check its **health**: degraded batteries may lose functionality
 - Try a **quick save and quick load** to reset internal states
 
-If it's still not working, enable **Runtime Logs** in the `Difficulty Settings` and include your `Player.log` file when reporting the issue.
+If it's still not working, enable **debug logs** in the `Difficulty Settings` and include your `Player.log` file when reporting the issue (see [Bug Reports](#bug-reports) below).
 
 ---
 
 ### Staging icons missing or disappearing
 *Why do staging icons not show up or disappear when I toggle the staging option in the editor?*
 
-This issue cannot be completely addressed due to how KSP deal with staged parts.
- The only known method is to save and reload the vessel in the editor after you selected the desired option.
+> ✅ Fixed in v3.3.0: the staging toggle now takes effect immediately, also after switching chemistry, and no icon lingers after activation. Thermal (fixed-output) batteries use a different staging icon from rechargeable ones.
+
+If you are on an older version, update. If it still happens, save and reload the vessel in the editor, then report it with your logs.
 
 ---
 
@@ -32,7 +33,8 @@ This is a known limitation of KSP: when a vessel is unloaded, `ElectricCharge` i
 
 > This behavior cannot be fully prevented. You will receive a notification when an unloaded vessel is out of power (or close to).<br />
 > ⚙️ Background simulation can be completely disabled in the advanced _Difficulty Settings_ for debugging purposes.<br />
-> ✅ In v3.1.0, a bug was fixed that caused low-power alarms to trigger incorrectly on vessels with a positive energy balance (e.g. solar-powered probes in sunlight).
+> ✅ In v3.1.0, a bug was fixed that caused low-power alarms to trigger incorrectly on vessels with a positive energy balance (e.g. solar-powered probes in sunlight).<br />
+> 💡 With [Kerbalism](https://github.com/Kerbalism/Kerbalism) installed this doesn't happen: Kerbalism really drains `ElectricCharge` on unloaded vessels, and RealBattery feeds it from `StoredCharge` through its background hook (see [Using RealBattery with Kerbalism](#using-realbattery-with-kerbalism)).
 
 ---
 
@@ -89,12 +91,30 @@ Check all three if the button is missing or greyed out. Also note that not all c
 
 ---
 
+### Some settings are greyed out
+*Some options in the Difficulty Settings are greyed out and can't be changed. Why?*
+
+Since v3.3.2, an option that depends on another one is greyed out while that other option is off: for example _Use SystemHeat_ and _Realistic thermal runaway_ need heat generation, _Use Kerbal Alarm Clock_ needs the low-power alarm, and _EVA battery replacement_ needs battery wear. Turn the parent option on and the dependent one becomes editable again. Options tied to another mod (_Use SystemHeat_, _Cryo Waste Heat Mode_, _Use Kerbal Alarm Clock_) also stay greyed out if that mod isn't installed.
+
+With Kerbalism installed, the low-power alarm, _Use Kerbal Alarm Clock_ and _Disable background simulation_ are also greyed out, with a note explaining why (see [Using RealBattery with Kerbalism](#using-realbattery-with-kerbalism)).
+
+---
+
+### Too many pop-up messages
+*How do I get rid of the low-power / overheat messages?*
+
+Turn off **Cosmetic messages** in the _Difficulty Settings_. It silences the flavor-text messages for low power, reduced thermal capacity and battery overheat all at once. Battery end-of-life and self-runaway warnings are always shown, since those are serious events.
+
+---
+
 ## Compatibility & Installation
 
 ### Installing into an ongoing save
 *Can I install this mod in an ongoing save?*
 
-Yes. Chemistry parameters are not stored in save files, so updating from v2.x to v3 is safe.
+Yes. Chemistry parameters are not stored in save files, so updating from v2.x to v3 is safe. Updates within v3.x are safe too.
+
+Starting from v3.4.5, each battery's `ChemistryID` is saved with the vessel (Kerbalism needs it to simulate unloaded vessels). Existing saves are migrated automatically on load: nothing to do on your side.
 
 When updating from **v3.0.x to v3.1.0**:
 - Core mechanics and chemistry operational parameters are fully compatible
@@ -104,7 +124,7 @@ When updating from **v3.0.x to v3.1.0**:
 When updating from **v2.x to v3.0+**, also be aware that:
 - Existing vessels may lose power due to insufficient EC throughput, or have increased mass due to new battery weight
 - Some batteries may load as empty, requiring recharge time
-- Third-party patches written for v2.x remain functional via the optional **RealBattery Legacy Configs** package (see included `HOW_TO_INSTALL.txt`)
+- Third-party patches written for v2.x remain functional via the optional **RealBattery Legacy Configs** package, no longer shipped with current releases: download `RealBattery_v3LegacyConfigs.zip` from the [v3.0.0 release](https://github.com/Rjoande/RealBattery/releases/tag/v3.0.0) (see the included `HOW_TO_INSTALL.txt`)
 
 > Starting a new save is still recommended to enjoy the full tech progression.
 
@@ -120,9 +140,28 @@ Uninstalling will trigger ModuleManager warnings (due to missing modules), but n
 ### Compatibility with other mods
 *Is mod XYZ compatible with RealBattery?*
 
-_RealBattery_ is generally compatible with most mods that use stock `ElectricCharge`. However, background simulation currently supports only a **limited number of third-party modules** (e.g. _SystemHeat, CryoTanks, Near Future Tech, SpaceDust, SCANsat_...).
+_RealBattery_ is generally compatible with most mods that use stock `ElectricCharge`. However, background simulation currently supports only a **limited number of third-party modules** (e.g. _SystemHeat, CryoTanks, Near Future Tech, SpaceDust, SCANsat, Snacks_...).
+
+Some mods have a dedicated integration:
+- **[Kerbalism](https://github.com/Kerbalism/Kerbalism)**: fully supported since v3.4.5 (see below).
+- **[Bon Voyage](https://github.com/net-lisias-ksp/BonVoyage)**: rovers on autopilot see and drain RealBattery's `StoredCharge`. Builds without native support are covered by an optional bridge that needs [HarmonyKSP](https://github.com/KSPModdingLibs/HarmonyKSP).
+- **[MFD Extended](https://github.com/Rjoande/MFD-Extension)**: adds a battery management (BMS) bay to the IVA monitor (see the [Gameplay Guide](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide#mfd-extended-bms-bay)).
 
 You can find the full list of supported modules in the [README](https://github.com/Rjoande/RealBattery?tab=readme-ov-file#external-mod-compatibility).
+
+---
+
+### Using RealBattery with Kerbalism
+*Do I need to configure anything to use RealBattery with Kerbalism?*
+
+No. Since v3.4.5, RealBattery detects Kerbalism and adapts automatically. You don't need to change Kerbalism's `EnforceCoherency` setting.
+
+- All `ElectricCharge` the batteries deliver or absorb goes through Kerbalism's resource system: no _"incoherent behavior"_ warning and no forced warp drop. A **RealBattery** entry appears among the ElectricCharge producers/consumers in Kerbalism's UI.
+- On **unloaded vessels**, Kerbalism simulates the batteries through RealBattery's background hook: they keep powering life support, comms and processes while you're away, with wear and self-discharge applied.
+- RealBattery's own background estimate, depletion alarms and low-power message are switched off: Kerbalism's low/empty battery warnings take over. The related options are greyed out in the _Difficulty Settings_.
+- Known limitations: `RESOURCE_EXTRA` flows (an extension point for third-party chemistries, unused by built-in ones) are not simulated on unloaded vessels, and **Deep-space protection** has no effect (see the [Gameplay Guide](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide#deep-space-missions)).
+
+Everything else (chemistries, charge/discharge thresholds, wear, thermal effects, EVA service, staging, MFD pages) behaves exactly as without Kerbalism.
 
 ---
 
@@ -164,7 +203,7 @@ Both the original author and the current maintainer have aimed for a reasonable 
 
 **Found a bug?**
 
-1. Post in the [RealBattery Forum Thread](https://forum.kerbalspaceprogram.com/topic/227955-112x-realbattery-recharged-v2-realistic-battery-simulation/)
+1. Post in the [RealBattery Forum Thread](https://forum.kerbalspaceprogram.com/topic/227955-112x-realbattery-recharged-v3-realistic-battery-simulation/)
 2. Enable **Debug logs** in `Difficulty Settings` (**don't** enable *Runtime logs* unless specifically asked by the dev!)
 3. Provide a **link** (e.g. Dropbox, Google Drive) with:
    - Screenshots
