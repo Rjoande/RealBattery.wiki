@@ -26,3 +26,14 @@ This brings meaningful consequences to mission planning: a spacecraft that store
 * `StoredCharge` tracks actual energy reserves, while `Electric Charge` reflects moment-to-moment power delivery.
 * Battery design, solar array planning, and redundancy become key gameplay considerations.
 * Different battery types behave differently, reflecting real-world chemistry and usage.
+
+## Integrations
+
+_RealBattery_ works on its own, but plays well with a few other mods:
+
+* [SystemHeat](https://github.com/post-kerbin-mining-corporation/SystemHeat): battery heat flows into SystemHeat loops instead of the stock thermal model (see the [Gameplay Guide](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide#thermal-losses-overheat--runaway)).
+* [Kerbalism](https://github.com/Kerbalism/Kerbalism): fully supported, batteries are handed over to Kerbalism's resource simulation, also on unloaded vessels (see [Troubleshooting & FAQ](https://github.com/Rjoande/RealBattery/wiki/Troubleshooting-&-FAQ#using-realbattery-with-kerbalism)).
+* [Bon Voyage](https://github.com/net-lisias-ksp/BonVoyage): rovers on autopilot run on RealBattery's stored energy.
+* [MFD Extended](https://github.com/Rjoande/MFD-Extension): a battery management bay on the IVA monitor (see the [Gameplay Guide](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide#mfd-extended-bms-bay)).
+
+Mod authors who want to read RealBattery's power data from code will find everything in [For Modders](https://github.com/Rjoande/RealBattery/wiki/For-Modders#integrating-from-code).
