@@ -15,17 +15,26 @@ Each axis of the radar chart corresponds to a different property. Values are nor
 
 ---
 
-| | | | |
-| --- | --- | --- | --- |
-| ![Thermal](images/radar/Tbat.png) | ![LeadAcid](images/radar/PbAc.png) | ![NickelCadmium](images/radar/NiCd.png) | ![SilverZinc](images/radar/AgZn.png) |
-| | | | |
-| ![NickelZinc](images/radar/NiZn.png) | ![NickelHydrogen](images/radar/NiH2.png) | ![KERBA](images/radar/Zebra.png) | ![LithiumIon](images/radar/LiIon.png) |
-| | | | |
-| ![LithiumPolimer](images/radar/LiPoly.png) | ![Vanadium](images/radar/VRFB.png) | ![Graphene](images/radar/Graphene.png) | ![SolidState](images/radar/SSB.png) |
-| | | | |
-| ![MagnesiumAntimony](images/radar/LMB.png) | ![SMES](images/radar/SMES.png) | ![Hafnium](images/radar/Hf178.png) | ![Holmium](images/radar/Ho166.png) |
-| | | | |
-| ![QuantumCells](images/radar/QET.png) | ![SilverOxide](images/radar/AgOx.png) | | |
+<p align="center">
+  <img src="images/radar/Tbat.png" width="32%" alt="Thermal">
+  <img src="images/radar/PbAc.png" width="32%" alt="Lead-acid">
+  <img src="images/radar/NiCd.png" width="32%" alt="Nickel-Cadmium">
+  <img src="images/radar/NiZn.png" width="32%" alt="Nickel-Zinc">
+  <img src="images/radar/AgOx.png" width="32%" alt="Silver-oxide">
+  <img src="images/radar/AgZn.png" width="32%" alt="Silver-Zinc">
+  <img src="images/radar/NiH2.png" width="32%" alt="Nickel-Hydrogen">
+  <img src="images/radar/Zebra.png" width="32%" alt="KERBA">
+  <img src="images/radar/LiIon.png" width="32%" alt="Lithium-Ion">
+  <img src="images/radar/LiPoly.png" width="32%" alt="Lithium-Polymer">
+  <img src="images/radar/Graphene.png" width="32%" alt="Graphene">
+  <img src="images/radar/SSB.png" width="32%" alt="Solid-State">
+  <img src="images/radar/Hf178.png" width="32%" alt="Hafnium-178m2">
+  <img src="images/radar/Ho166.png" width="32%" alt="Holmium-166m">
+  <img src="images/radar/LMB.png" width="32%" alt="Magnesium-Antimony">
+  <img src="images/radar/QET.png" width="32%" alt="Quantum Cells">
+  <img src="images/radar/SMES.png" width="32%" alt="SMES">
+  <img src="images/radar/VRFB.png" width="32%" alt="Vanadium Redox Flow">
+</p>
 
 
 > \* _**Silver-oxide**_ is the primary (non-rechargeable) counterpart of the _Silver-zinc_ battery: compare the two charts to see the trade-off.
