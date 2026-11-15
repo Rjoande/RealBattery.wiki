@@ -46,12 +46,27 @@ While on EVA, engineers can perform two types of service on batteries: **refurbi
 > ⚠️ Not all chemistries support EVA service. Thermal, isotopic (Hf-178m2 / Ho-166m), SMES and Liquid Metal (Mg||Sb) batteries cannot be refurbished or upgraded.
 
 ## Battery monitoring
-In flight, the PAW displays several useful details about the selected battery, such as its charge level and health status. In _Career_ and _Science_ modes, most of these readouts must be unlocked through the corresponding upgrades in the tech tree.
+In flight, the PAW displays several useful details about the selected battery, such as its charge level and health status. In _Career_ and _Science_ modes, most of these readouts must be unlocked through the corresponding upgrades in the tech tree. The `Status` line also shows _overheat!_ while the battery is above its overheat temperature.
 
 ### Toggle Batteries
 By default, all batteries are connected and ready when you launch. If you want to save a battery for a specific phase of the mission, you can disable it and reconnect it later by clicking the dedicated toggle in the PAW (both in the editor and in flight) or by assigning it to an action group. You can also link a battery's activation to a staging event (in editor only).
 
 > ⚠️ Thermal batteries start deactivated by default. Once turned on, they cannot be switched off again.
+
+### Low-power alarms
+When a vessel is not loaded, _RealBattery_ estimates how long its batteries will last. If the **Low-power alarm** option is on, it creates an alarm in the stock Alarm Clock (or in [Kerbal Alarm Clock](https://github.com/TriggerAu/KerbalAlarmClock), if installed and selected) a few minutes before the vessel runs out of power, so you can go back and fix it in time. You can set how early the alarm fires (_Alarm lead time_) and skip alarms for vessels that would run out too soon to matter (_Minimum window_). A short on-screen message also warns you when a vessel is low on power.
+
+> ⚙️ All these options are in the _Difficulty Settings_. The on-screen message can be silenced with **Cosmetic messages**.<br />
+> 💡 With [Kerbalism](https://github.com/Kerbalism/Kerbalism) installed, these alarms are switched off: Kerbalism's own low/empty battery warnings take over.
+
+### MFD Extended BMS bay
+With [MFD Extended](https://github.com/Rjoande/MFD-Extension) installed, the shared IVA monitor gets a **BMS** (Battery Management System) bay. It has three screens, cycled with the BMS button or the NEXT/PREV softkeys:
+
+- **EPS Summary** (the entry page): a vessel-wide power dashboard with a bidirectional LOAD gauge (draw or charge vs. the batteries' rated capacity), the RESERVE left, an EC LEVEL indicator, the expected time to depletion (EXP TIME), and battery/fault counts.
+- **Battery Management**: the vessel's overall charge, net power and time to depletion, plus a per-battery table with chemistry, charge, health, and any fault state (overheating, thermal runaway, disabled, etc.).
+- **Fleet Overview**: every RealBattery-equipped vessel in the save at a glance, with charge, net rate and time to empty, marked as live data or as an estimate depending on whether the vessel is loaded. Your own ship is pinned at the top.
+
+> 💡 Long lists scroll with the monitor's UP/DOWN/HOME keys. With [System Monitor (DynamicBatteryStorage)](https://github.com/post-kerbin-mining-corporation/DynamicBatteryStorage) installed, the EPS Summary leaves EC LEVEL to that mod's own ELEC page.
 
 ## Special batteries
 ### Thermal
@@ -89,7 +104,7 @@ Hafnium batteries (Hf-178m2) are expensive, high-end cells which store an extrao
 ### Holmium
 Holmium cells (Ho-166m) are the interstellar-grade evolution of Hafnium technology. They share the same R.I.P. risk and non-rechargeable nature, but with a vastly longer half-life (~1,200 years vs ~31 years for Hafnium), making them ideal for missions spanning centuries. Like Hafnium, their capacity decays over time through radioactive decay of the `BatteryLife` parameter, but at a much slower rate (~84% remaining after 300 years). They cannot be EVA-serviced.
 
-> ⚙️ Risk of self-runaway can be adjusted in the _Difficulty Settings_. Set '0' do disable this feature.
+> ⚙️ Risk of self-runaway can be adjusted in the _Difficulty Settings_. Set it to 0 to disable this feature.
 
 ---
 
@@ -111,6 +126,8 @@ In practice, this means:
 - Energy systems behave more like a well-managed spacecraft
 
 > ⚠️ This is a **gameplay compromise**: it improves long-term balance at the cost of strict realism.
+
+> 💡 **With Kerbalism installed**, unloaded vessels are simulated by Kerbalism instead of _RealBattery_'s own background simulation. Wear and self-discharge still apply, but **Deep-space protection has no effect**: to preserve batteries on long cruises, disable them manually (see [Hardcore Mode](#3-disable-batteries-during-cruise) below).
 
 ### Hardcore Mode (Deep Space Protection OFF)
 
@@ -143,7 +160,7 @@ You can:
 - Perform maintenance with an **Engineer on EVA**
 
 For long missions, it is strongly recommended to:
-- Carry enogh `SpareParts` reserves
+- Carry enough `SpareParts` reserves
 - Include at least one qualified engineer
 
 #### 3. Disable batteries during cruise
