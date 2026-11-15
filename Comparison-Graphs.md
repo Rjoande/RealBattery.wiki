@@ -21,4 +21,6 @@ Each axis of the radar chart corresponds to a different property. Values are nor
 
 > \* _**Silver-oxide**_ is not shown in the graph, as it is the primary (non-rechargeable) counterpart of the _Silver-zinc_ battery. Refer to the latter for comparison.
 
-> \*\* _**Nichel-zinc**_ is only available as generic _B9PartSwitch_ subtype on unsupported mods, and for _Universal Storage II_ parts.
+> \*\* _**Nickel-zinc**_ is only available as generic _B9PartSwitch_ subtype on unsupported mods, and for _Universal Storage II_ parts.
+
+> \*\*\* _**Quantum Energy Teleportation (QET)**_ has no graph yet. See [Battery Types](https://github.com/Rjoande/RealBattery/wiki/Battery-Types) for its main stats.
