@@ -100,6 +100,7 @@ Some chemistries are designed to behave as linked/paralleled cells: bolting more
 Use `"add"` for chemistries meant to act like linked high-power cells that should get *more* capable in groups, within a cap (RealBattery's own QET and VRFB chemistries both use this). Use `"reduce"` for the opposite design intent — e.g. simulating shared/limited infrastructure where more parallel taps means less contribution per tap.
 
 `CrateScaleFactor` controls how aggressive the effect is: higher = higher ceiling for `add` / slower decay for `reduce`; lower = the curve saturates (or decays) sooner. The default `3.0` is what QET and VRFB use — no cfg override needed unless you want a stronger or weaker effect.
+
 ---
 
 ### Auxiliary Resource Flows (RESOURCE_EXTRA)
