@@ -1,0 +1,1 @@
+[Forum thread](https://forum.kerbalspaceprogram.com/topic/227955-112x-realbattery-recharged-v3-realistic-battery-simulation/) · [Releases](https://github.com/Rjoande/RealBattery/releases/latest) · [Issues](https://github.com/Rjoande/RealBattery/issues) · [Source](https://github.com/Rjoande/RealBattery) · MIT License
