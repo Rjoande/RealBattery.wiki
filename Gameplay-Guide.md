@@ -19,12 +19,9 @@ Every battery slowly loses part of its charge when left unused for a long time. 
 ⚙️ The self-discharge feature can be disabled in the _Difficulty Settings_ menu.
 
 ## Batteries in the editor
-- Each part containing EC (except fuel cells and nuclear reactors) now includes a `RealBattery` module, allowing it to use more realistic power behavior.
-- _RealBattery Recharged_ uses **volume** to determine how much of each battery type can fit in a part. As a result, less dense chemistries may seem to underperform, even if their mass-based stats look good. Always refer to the **B9PartSwitch tooltip** in the editor: it shows the exact performance of each battery subtype as configured in that specific part, including energy capacity, power limits, and efficiency.
-- Battery types are tied to **tech upgrades** in _Career_ and _Science_ mode. You must unlock them by purchasing the upgrade from the **R&D facility** after researching the relevant tech node.
-- Once unlocked, battery types appear as **subtypes** using **B9PartSwitch**.
-- Crewed parts and probe cores with a choice of chemistry also offer a **No battery** subtype, which removes Electric Charge and Stored Charge from the part altogether.
-- _B9PartSwitch_ will automatically select **the most advanced battery type available**, but you can manually select older types to suit mission-specific needs (e.g., longer duration vs. higher discharge rate).
+Every part that holds EC, except fuel cells and nuclear reactors, gets a `RealBattery` module. In _Career_ and _Science_ mode battery types are tied to **tech upgrades**: after researching the relevant tech node, buy the upgrade from the **R&D facility**, and the new chemistry appears as a **B9PartSwitch** subtype. _B9PartSwitch_ automatically selects **the most advanced type available**, but you can pick an older one to suit the mission (e.g. longer duration vs. higher discharge rate). Crewed parts and probe cores with a choice of chemistry also offer a **No battery** subtype, which removes Electric Charge and Stored Charge from the part altogether.
+
+How much of each battery type fits in a part depends on its **volume**, so less dense chemistries may seem to underperform even when their mass-based stats look good. Always refer to the **B9PartSwitch tooltip** in the editor: it shows the exact performance of each subtype as configured in that specific part, including energy capacity, power limits and efficiency.
 
 > 📋 Every chemistry, with its tech node and main figures, is listed in [Battery Types](Battery-Types).
 
@@ -88,97 +85,29 @@ Some chemistries behave very differently from ordinary cells: thermal, KERBA, li
 
 ## Deep Space Missions
 
-In long-duration missions (years to decades), vessels that are not actively loaded are simulated in the background. During this time, batteries may slowly **self-discharge and recharge repeatedly** (float-charge cycles). Over very long periods, this can lead to significant **battery wear**, even if the vessel is otherwise stable. In extreme cases (e.g. interstellar transfers), batteries may arrive at destination **severely degraded or unusable**. This is not a bug, but a natural consequence of how realistic battery behavior is simulated over long timescales.
+On long missions, lasting years or decades, vessels that are not loaded are simulated in the background, and their batteries keep living: they slowly self-discharge, get topped up again by solar panels or other generators, and every one of these float-charge cycles adds a little wear. Over a heliocentric transfer this is barely noticeable, but at the end of an interstellar trip batteries may be **severely degraded or unusable**. This is not a bug: it is how real batteries age, and it makes power planning a real part of long missions.
 
-### Deep Space Protection (Recommended)
+### Deep-space protection
 
-Starting from `v2.3.2`, RealBattery includes the **Deep Space Protection** option. When enabled (default in most difficulty settings), the game assumes that onboard systems:
+The **Deep-space protection** option, in the _Difficulty Settings_ and on by default except on _Hard_, assumes that the vessel's power system is well managed: batteries are disconnected during long coasting phases and recharged only when they are needed, for example before a maneuver or on arrival. Float-charge cycles are suppressed in the background, so batteries survive long transfers with very little wear.
 
-- Disconnect batteries during long coasting phases  
-- Avoid unnecessary float-charge cycles  
-- Recharge batteries only when needed (e.g. before maneuvers or arrival)
+> ⚠️ This is a **gameplay compromise**: it improves long-term balance at the cost of strict realism.<br />
+💡 **With Kerbalism installed**, unloaded vessels are simulated by Kerbalism instead of _RealBattery_'s own background simulation. Wear and self-discharge still apply, but **deep-space protection has no effect**: to preserve batteries on long cruises, [disable them manually](#disabling-batteries-during-cruise).
 
-In practice, this means:
-- Batteries are preserved during long heliocentric or interstellar trajectories  
-- Background wear is greatly reduced  
-- Energy systems behave more like a well-managed spacecraft
+### Without deep-space protection
 
-> ⚠️ This is a **gameplay compromise**: it improves long-term balance at the cost of strict realism.
+With the option turned off, battery management becomes a **mission-critical design challenge**. Four choices make the difference between arriving with working batteries and arriving without power.
 
-> 💡 **With Kerbalism installed**, unloaded vessels are simulated by Kerbalism instead of _RealBattery_'s own background simulation. Wear and self-discharge still apply, but **Deep-space protection has no effect**: to preserve batteries on long cruises, disable them manually (see [Hardcore Mode](#3-disable-batteries-during-cruise) below).
+#### Choosing the chemistry
+Not all chemistries suit long missions. Late-game technologies such as _Graphene_, _Solid-State_ and _VRFB_ self-discharge less and last many more cycles, so float-charge hurts them less. [Special batteries](Battery-Types#special-batteries) can sidestep the problem, each with its own trade-off: thermal batteries hold their charge until activated, which makes them a good fit for an arrival or a descent probe; KERBA and liquid-metal cells do not self-discharge, but need heat or EC to stay operational; SMES has no cycle wear at all, if you can afford its cryogenic cooling. For missions lasting decades or more, the isotopic cells are the only ones built for the job, _Holmium-166m_ above all on interstellar trips: the other chemistries are based on real or emerging technologies, and are not meant to last centuries.
 
-### Hardcore Mode (Deep Space Protection OFF)
+#### Spare parts and engineers
+Some degradation cannot be avoided, but it can be repaired. An engineer on EVA can refurbish a battery with `SpareParts`, fully restoring its health, so a long mission should carry enough of them and at least one engineer of the required level. The details are in [Engineers & EVA Service](#engineers--eva-service); keep in mind that some chemistries cannot be serviced at all.
 
-If you prefer full realism, or play on higher difficulty settings, Deep Space Protection can be disabled. In this case, **battery management becomes a mission-critical design challenge**.
+#### Disabling batteries during cruise
+The most effective strategy is to **switch batteries off** after departure, with the toggle in the part menu or with an action group. A disabled battery does not cycle, so float-charge does not wear it, and it keeps its life for the critical phases of the mission. Turn it back on in time: batteries can only be re-enabled with the vessel loaded, so go back to it well before a maneuver and give the batteries time to recharge.
 
-#### 1. Choose the right battery chemistry
+#### Power architecture
+On deep-space missions batteries should **not** be the primary source of energy. Solar panels can carry heliocentric missions, and nuclear reactors take over in deep space and on interstellar trips; batteries are best treated as a backup and as a buffer for peak loads, such as burns, transmissions and emergencies.
 
-Not all batteries are designed for long missions.
-
-- Prefer **late-game technologies** (e.g. *Graphene*, *Solid-State*, *VRFB*)
-- Consider **[special-purpose batteries](Battery-Types#special-batteries)**:
-  - Thermal batteries  
-  - KERBA / LMB systems
-  - Isotopic cells (Hafnium, Holmium) for multi-decade or interstellar missions
-  - SMES for zero-wear peak-power buffering (if cryogenic cooling is affordable)
-
-These options often:
-- Have lower self-discharge  
-- Are less affected by float-charge  
-- Or avoid cycling entirely (with trade-offs)
-
-> Note: Most RealBattery chemistries are based on real or emerging technologies: **they are not designed to last centuries**. For interstellar missions, consider _Holmium-166m_ cells, which are specifically designed for this role.
-
-#### 2. Bring SpareParts
-
-Battery degradation is not always avoidable.
-
-You can:
-- Restore batteries using **`SpareParts`**
-- Perform maintenance with an **Engineer on EVA**
-
-For long missions, it is strongly recommended to:
-- Carry enough `SpareParts` reserves
-- Include at least one qualified engineer
-
-#### 3. Disable batteries during cruise
-
-A very effective strategy is to **manually disable batteries** after departure.
-
-This:
-- Prevents float-charge cycles  
-- Stops unnecessary wear  
-- Preserves battery life for critical phases  
-
-You can:
-- Use the PAW toggle  
-- Assign action groups for automation  
-
-However:
-
-> ⚠️ You must **re-enable batteries before you need them**.
-
-Since background simulation only updates when the vessel is loaded:
-- You need to **return to the vessel in advance**
-- Allow time for batteries to recharge before maneuvers
-
-#### 4. Rethink power architecture
-
-For deep-space missions, batteries should **not** be your primary energy source. Instead:
-
-- Use **solar panels** (heliocentric missions)
-- Use **nuclear reactors** (deep space / interstellar)
-
-Batteries should be treated as:
-- Backup systems  
-- Buffers for peak loads (burns, transmissions, emergencies)
-
-### Design Philosophy
-
-RealBattery encourages realistic mission planning:
-
-- Batteries degrade over time  
-- Long missions require redundancy and planning  
-- Power systems must be tailored to mission profile  
-
-For short missions, this is barely noticeable. For interplanetary and interstellar travel, it becomes a **core gameplay element**. Design accordingly, or be prepared to arrive powerless.
+On short missions all of this is barely noticeable. On interplanetary and interstellar travel it becomes a **core gameplay element**: batteries degrade over time, long missions need redundancy, and the power system must suit the mission profile. Design accordingly, or be prepared to arrive powerless.

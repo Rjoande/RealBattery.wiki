@@ -127,15 +127,7 @@ Yes. Chemistry parameters are not stored in save files, so updating from v2.x to
 
 Starting from v3.4.5, each battery's `ChemistryID` is saved with the vessel (Kerbalism needs it to simulate unloaded vessels). Existing saves are migrated automatically on load: nothing to do on your side.
 
-When updating from **v3.0.x to v3.1.0**:
-- Core mechanics and chemistry operational parameters are fully compatible
-- Minor rebalancing (costs, EC/SC values) will only take effect on newly built vessels
-- EVA chemistry upgrades performed on existing vessels will apply the updated balance immediately
-
-When updating from **v2.x to v3.0+**, also be aware that:
-- Existing vessels may lose power due to insufficient EC throughput, or have increased mass due to new battery weight
-- Some batteries may load as empty, requiring recharge time
-- Third-party patches written for v2.x remain functional via the optional **RealBattery Legacy Configs** package, no longer shipped with current releases: download `RealBattery_v3LegacyConfigs.zip` from the [v3.0.0 release](https://github.com/Rjoande/RealBattery/releases/tag/v3.0.0) (see the included `HOW_TO_INSTALL.txt`)
+Coming from **v2.x**, existing vessels may lose power because their batteries can no longer deliver enough EC per second, or gain mass from the new battery weights, and some batteries may load empty and need time to recharge. Third-party patches written for v2.x keep working through the optional **RealBattery Legacy Configs** package, no longer shipped with current releases: download `RealBattery_v3LegacyConfigs.zip` from the [v3.0.0 release](https://github.com/Rjoande/RealBattery/releases/tag/v3.0.0) and follow the included `HOW_TO_INSTALL.txt`. Rebalancing between v3 versions (costs, EC/SC values) only applies to newly built vessels, except for EVA chemistry upgrades, which use the current balance immediately.
 
 > Starting a new save is still recommended to enjoy the full tech progression.
 
