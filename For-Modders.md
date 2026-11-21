@@ -18,6 +18,8 @@ DATA
 
 **Backward compatibility is fully preserved.** If `ChemistryID` is absent or unresolved, the module falls back to reading parameters inline from the part cfg, exactly as in v2.x. The optional **RealBattery Legacy Configs** package (see [below](#legacy-configs-package)) provides drop-in compatibility shims for third-party patches written for v2.x. However, if you distribute patches in your own mod, you are encouraged to migrate to `ChemistryID` when possible.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
 
 ## The `RealBattery` Module
@@ -124,6 +126,8 @@ RESOURCE_EXTRA
 - Resource requests use each resource's own default flow mode, so crossfeed/decoupler settings are respected: a resource stranded on a non-communicating stage reads as unavailable for input purposes.
 - With **Kerbalism** installed, `RESOURCE_EXTRA` flows run through Kerbalism's resource system on loaded vessels, but are **not simulated on unloaded vessels** (see [Kerbalism](#kerbalism) below).
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
 
 ## Thermal Simulation and SystemHeat
@@ -156,6 +160,8 @@ REALBATTERY_TUNING
 All three only matter with _SystemHeat_ installed and in use.
 
 For more information about _SystemHeat_, see its [official Wiki](https://github.com/post-kerbin-mining-corporation/SystemHeat/wiki).
+
+<p align="right"><a href="#top">↑ Back to top</a></p>
 
 ---
 
@@ -380,16 +386,32 @@ The `EVAupgrade` field in each `SUBTYPE/DATA` block defines the **next chemistry
  
 ```
 // PbAc can be upgraded to NiCd
-DATA { ChemistryID = PbAc;   EVAupgrade = NiCd; }
+DATA
+{
+    ChemistryID = PbAc
+    EVAupgrade = NiCd
+}
  
 // NiCd can be upgraded to Li_ion
-DATA { ChemistryID = NiCd;   EVAupgrade = Li_ion; }
+DATA
+{
+    ChemistryID = NiCd
+    EVAupgrade = Li_ion
+}
  
 // Li_ion can be upgraded to SSB
-DATA { ChemistryID = Li_ion; EVAupgrade = SSB; }
+DATA
+{
+    ChemistryID = Li_ion
+    EVAupgrade = SSB
+}
  
 // SSB is the end of the chain
-DATA { ChemistryID = SSB;    EVAupgrade = none; }
+DATA
+{
+    ChemistryID = SSB
+    EVAupgrade = none
+}
 ```
  
 Important details:
@@ -399,6 +421,8 @@ Important details:
 - The target subtype's **`upgradeRequired`** field (a native B9PS field) is automatically checked: the upgrade is blocked if the player hasn't researched the required tech node.
 - The **SpareParts cost** for an upgrade is calculated from the _target_ chemistry's `SparePartsPerKWh` multiplied by the battery's current SC capacity.
 - The **engineer level** requirement comes from the _target_ chemistry's `EVAminLevel`.
+
+<p align="right"><a href="#top">↑ Back to top</a></p>
 ---
  
 ## Creating a new battery chemistry
@@ -489,6 +513,8 @@ All default _RealBattery_ chemistries are **nerfed to approximately one-third** 
 
 The spreadsheet returns both realistic and KSP-balanced values. Note that _SystemHeat_ is highly responsive; it is recommended to set a relatively high `TempOverheat` and leave a wide gap (at least 50–100 K) between `TempOverheat` and `TempRunaway`.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
 
 ## Integrating from code
@@ -512,6 +538,8 @@ When [Kerbalism](https://github.com/Kerbalism/Kerbalism) is installed (v3.4.5 an
 - Unloaded vessels are simulated by Kerbalism through RealBattery's `BackgroundUpdate` hook. RealBattery's own background estimate is off, so the ledger's time-to-empty methods return no estimate (`NaN`) in this mode.
 - `RESOURCE_EXTRA` flows and Deep-space protection are not applied on unloaded vessels.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
 
 ## Opting a part out of RealBattery (RB_ignore)
@@ -534,6 +562,8 @@ Every patch shipped with RealBattery (the stock/mod-support patches and the thre
 
 If you list multiple parts, use `|` (OR) between names rather than `,` — inside a `@PART[...]` name list `,` is also OR in ModuleManager, but `|` is the explicit form and avoids any ambiguity if the list is later merged with other conditions.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
 
 ## Migrating from v2.x patches
@@ -551,3 +581,5 @@ Patches that still use the v2.x inline syntax will continue to work without chan
 ### Legacy Configs package
 
 For end users who have installed third-party mods with v2.x-era patches, the optional **RealBattery Legacy Configs** package provides compatibility shims that ensure those patches continue to work correctly. It is no longer shipped with current releases: the last available copy is `RealBattery_v3LegacyConfigs.zip`, attached to the [v3.0.0 release](https://github.com/Rjoande/RealBattery/releases/tag/v3.0.0). See the included `HOW_TO_INSTALL.txt` for installation instructions.
+
+<p align="right"><a href="#top">↑ Back to top</a></p>
