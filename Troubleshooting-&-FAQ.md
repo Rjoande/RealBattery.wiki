@@ -116,6 +116,8 @@ With Kerbalism installed, the low-power alarm, _Use Kerbal Alarm Clock_ and _Dis
 
 Turn off **Cosmetic messages** in the _Difficulty Settings_. It silences the flavor-text messages for low power, reduced thermal capacity and battery overheat all at once. Battery end-of-life and self-runaway warnings are always shown, since those are serious events.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
 
 ## Compatibility & Installation
@@ -166,6 +168,8 @@ No. Since v3.4.5, RealBattery detects Kerbalism and adapts automatically. You do
 
 Everything else (chemistries, charge/discharge thresholds, wear, thermal effects, EVA service, staging, MFD pages) behaves exactly as without Kerbalism.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
 
 ## Performance & Game Behavior
@@ -181,6 +185,8 @@ _RealBattery_ introduces lightweight scripts that run continuously to simulate p
 *Why do some batteries have very low SC values (like 0.8)?*
 
 That's normal. _RealBattery_ uses real-world energy units: `1 SC = 1 kWh = 3600 EC·s`. This prevents unrealistic storage numbers and keeps advanced batteries within sane performance ranges.
+
+<p align="right"><a href="#top">↑ Back to top</a></p>
 
 ---
 
@@ -200,6 +206,8 @@ Both the original author and the current maintainer have aimed for a reasonable 
 
 > 💡 **Want to contribute?** You're more than welcome! Whether it's configs, code, or documentation, every bit helps. Just reach out on the forum or GitHub.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ---
 
 ## Reporting bugs
@@ -214,3 +222,5 @@ Both the original author and the current maintainer have aimed for a reasonable 
 
 > See [this guide](https://forum.kerbalspaceprogram.com/topic/198118-how-to-read-your-log-files/) for how to find your log files.<br />
 > ⚠️ **Note:** Please don't paste full logs directly into forum posts: they're hard to read and may be removed.
+
+<p align="right"><a href="#top">↑ Back to top</a></p>

@@ -5,6 +5,8 @@ Each battery stores two resources: `Electric Charge` (EC) and `Stored Charge` (S
 
 > 🔭 For a more detailed explanation of what EC and SC represent in real-world terms, see the [dedicated section](Understanding-EC-and-SC-Units).
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ## Discharge Rate & C-rate
 The maximum speed at which batteries convert SC into EC (and vice versa) depends on their chemistry and size: larger batteries can convert energy faster. This rate is called the `Discharge Rate`, measured in `EC/s`, and represents the battery's power output. The maximum and minimum Discharge Rate are shown in the PAW while in the editor (VAB/SPH). This value is based on the `C-rate`, which measures how many full charges a battery can deliver in one hour at its rated power (see the detailed explanation on [Wikipedia](https://en.wikipedia.org/wiki/Battery_charger#C-rate)). In short, _1C_ means the battery can fully discharge in 1 hour, _0.5C_ in 2 hours, _2C_ in 30 minutes, etc. Although it's not directly displayed in-game, the C-rate is useful to compare different battery chemistries. As a general rule, with the same SC capacity, a higher C-rate means more power. However, if the vessel's total EC/s demand is lower than the combined Discharge Rate of its batteries, they'll automatically adjust their output to match the actual load. If the demand exceeds the total Discharge Rate, the EC buffer will gradually drain until it's empty.
 
@@ -18,12 +20,16 @@ Every battery slowly loses part of its charge when left unused for a long time. 
 > 💡 _Thermal_ and _KERBA_ batteries are not affected by self-discharge (see [Special batteries](Battery-Types#special-batteries)).<br />
 ⚙️ The self-discharge feature can be disabled in the _Difficulty Settings_ menu.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ## Batteries in the editor
 Every part that holds EC, except fuel cells and nuclear reactors, gets a `RealBattery` module. In _Career_ and _Science_ mode battery types are tied to **tech upgrades**: after researching the relevant tech node, buy the upgrade from the **R&D facility**, and the new chemistry appears as a **B9PartSwitch** subtype. _B9PartSwitch_ automatically selects **the most advanced type available**, but you can pick an older one to suit the mission (e.g. longer duration vs. higher discharge rate). Crewed parts and probe cores with a choice of chemistry also offer a **No battery** subtype, which removes Electric Charge and Stored Charge from the part altogether.
 
 How much of each battery type fits in a part depends on its **volume**, so less dense chemistries may seem to underperform even when their mass-based stats look good. Always refer to the **B9PartSwitch tooltip** in the editor: it shows the exact performance of each subtype as configured in that specific part, including energy capacity, power limits and efficiency.
 
 > 📋 Every chemistry, with its tech node and main figures, is listed in [Battery Types](Battery-Types).
+
+<p align="right"><a href="#top">↑ Back to top</a></p>
 
 ## Battery Health & Life Cycles
 Even rechargeable batteries can only be charged and discharged a limited number of times. Each subtype's tooltip shows its total `life cycles`, i.e. the number of full charge+discharge cycles it can sustain while maintaining acceptable performance. Every charge or discharge gradually reduces the battery's health, resulting in lower Discharge Rate, higher heat production, and reduced storage capacity (SC). Performance loss is usually minor while the battery stays within its rated cycle count; by the end of that lifespan, its health will be around 80%. Beyond that point, the battery will still function, but its degradation will accelerate rapidly.
@@ -52,7 +58,9 @@ While on EVA, engineers can perform two types of service on batteries: **refurbi
 **Chemistry upgrade** allows switching a battery to the next chemistry tier (e.g. NiCd → Li-ion). This also resets battery wear and health. To perform an upgrade, the target chemistry's tech node must have been researched and the corresponding upgrade purchased from the R&D facility. The SpareParts cost depends on the target chemistry and the battery's capacity.
 
 > ⚙️ EVA service can be disabled in the _Difficulty Settings_. It's designed to work seamlessly with [DangIt!](https://github.com/linuxgurugamer/DangIt), which also allows EVA repairs using _Spare Parts_ and provides certain parts (like command modules) with a small internal supply of them.<br />
-> ⚠️ Not all chemistries support EVA service. Thermal, isotopic (Hf-178m2 / Ho-166m), SMES and Liquid Metal (Mg||Sb) batteries cannot be refurbished or upgraded.
+> ⚠️ Not all chemistries support EVA service. Thermal, isotopic (Hf-178m2 / Ho-166m), SMES, QET and Liquid Metal (Mg||Sb) batteries cannot be refurbished or upgraded.
+
+<p align="right"><a href="#top">↑ Back to top</a></p>
 
 ## Battery monitoring
 In flight, the PAW displays several useful details about the selected battery, such as its charge level and health status. In _Career_ and _Science_ modes, most of these readouts must be unlocked through the corresponding upgrades in the tech tree. The `Status` line also shows _overheat!_ while the battery is above its overheat temperature.
@@ -78,8 +86,12 @@ With [MFD Extended](https://github.com/Rjoande/MFD-Extension) installed, the sha
 
 > 💡 Long lists scroll with the monitor's UP/DOWN/HOME keys. With [System Monitor (DynamicBatteryStorage)](https://github.com/post-kerbin-mining-corporation/DynamicBatteryStorage) installed, the EPS Summary leaves EC LEVEL to that mod's own ELEC page.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ## Special batteries
 Some chemistries behave very differently from ordinary cells: thermal, KERBA, liquid metal, VRFB, SMES, QET and the isotopic Hafnium and Holmium cells. Their rules are described with the other chemistries, in [Battery Types](Battery-Types#special-batteries).
+
+<p align="right"><a href="#top">↑ Back to top</a></p>
 
 ---
 
@@ -111,3 +123,5 @@ The most effective strategy is to **switch batteries off** after departure, with
 On deep-space missions batteries should **not** be the primary source of energy. Solar panels can carry heliocentric missions, and nuclear reactors take over in deep space and on interstellar trips; batteries are best treated as a backup and as a buffer for peak loads, such as burns, transmissions and emergencies.
 
 On short missions all of this is barely noticeable. On interplanetary and interstellar travel it becomes a **core gameplay element**: batteries degrade over time, long missions need redundancy, and the power system must suit the mission profile. Design accordingly, or be prepared to arrive powerless.
+
+<p align="right"><a href="#top">↑ Back to top</a></p>
