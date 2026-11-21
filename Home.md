@@ -1,16 +1,8 @@
-# Welcome to the _RealBattery_ Wiki!
+_**RealBattery Recharged**_ changes how electric power works in Kerbal Space Program. In stock KSP, `Electric Charge` (EC) is a simple, instantly available pool of energy: once a vessel holds enough of it, any system can draw from it at any rate. That makes electricity feel like a passive resource rather than an engineering concern.
 
-_**RealBattery**_ is a realism-oriented plugin that changes how electric power works in Kerbal Space Program. In stock KSP, `Electric Charge` (EC) is treated as a simple, instantly available pool of energy. Once you have enough EC in your vessel, any system can draw from it at any rate, without limitation. This makes electricity feel more like a passive resource than a real engineering concern.
+In reality, electricity flows. Devices **draw power**, and the source must be able to **deliver it fast enough**. Batteries have limits not only on how much energy they hold, but also on **how quickly** they can provide it. _RealBattery_ models both, so a spacecraft that stores enough energy may still **fail** if it cannot deliver power fast enough when demand spikes (ion-engine ignition, attitude control, night-time operations).
 
-## Philosophy
-
-In reality, electricity flows. Devices don't just "use up" stored energy — they **draw power**, and the source must be able to **deliver it fast enough**. Batteries, capacitors, solar panels, and other systems all have specific limits not only on how much energy they hold, but also on **how quickly** they can provide it.
-
-**_RealBattery_ introduces this concept into KSP**. It adds a layer of realism and depth to spacecraft design and energy management by modeling both **energy capacity** and **power output**.
-
-This brings meaningful consequences to mission planning: a spacecraft that stores enough energy may still **fail** if it can't deliver power quickly enough when demand spikes (e.g. during ion-engine ignition, attitude control, or night-time operations).
-
-## Core Differences from Stock
+## Core differences from stock
 
 |Stock KSP|RealBattery|
 |---|---|
@@ -18,22 +10,31 @@ This brings meaningful consequences to mission planning: a spacecraft that store
 |No energy delivery simulation|Power flow is simulated per battery|
 |EC storage = energy + power|Separated: SC = stored energy, EC = available power|
 |Design is about "how much EC"|Design must consider "how much" _and_ "how fast"|
-|All batteries are generic|Batteries have distinct characteristics and tech levels|
+|All batteries are generic|Batteries have distinct chemistries, wear, heat and tech levels|
 
-## What It Changes
+## Installation
 
-* `Electric Charge` becomes a **dynamic resource**: it can fluctuate based on how much power is being delivered/consumed, not just stored.
-* `StoredCharge` tracks actual energy reserves, while `Electric Charge` reflects moment-to-moment power delivery.
-* Battery design, solar array planning, and redundancy become key gameplay considerations.
-* Different battery types behave differently, reflecting real-world chemistry and usage.
+**Via [CKAN](https://github.com/KSP-CKAN/CKAN)** (recommended): search for `RealBattery` and install it; the dependencies are installed automatically. The optional `Extras/` patches are not installed by CKAN: copy them from the release zip if you want them.
+
+**Manually:**
+
+1. Remove any previous `RealBattery` install.
+2. Download the latest release from the [Releases](https://github.com/Rjoande/RealBattery/releases/latest) page and extract it into your `GameData` folder.
+3. Install the dependencies: [Module Manager](https://github.com/sarbian/ModuleManager/releases), [B9PartSwitch](https://github.com/blowfishpro/B9PartSwitch/releases) and [Community Resource Pack](https://github.com/UmbraSpaceIndustries/CommunityResourcePack/releases).
+
+> 💡 A new save is recommended to enjoy the full tech progression. Installing into an ongoing career is possible: see [Installing into an ongoing save](Troubleshooting-&-FAQ#installing-into-an-ongoing-save).
+
+## Where to go next
+
+* **Playing:** start with the [Gameplay Guide](Gameplay-Guide), then pick your cells from [Battery Types](Battery-Types) and the [Comparison Graphs](Comparison-Graphs). [Understanding EC and SC Units](Understanding-EC-and-SC-Units) explains what the two resources stand for.
+* **Something wrong?** Check [Troubleshooting & FAQ](Troubleshooting-&-FAQ), and see [Reporting bugs](Troubleshooting-&-FAQ#reporting-bugs) before posting.
+* **Making mods:** [For Modders](For-Modders) covers patches, new chemistries and reading RealBattery's power data from code.
 
 ## Integrations
 
 _RealBattery_ works on its own, but plays well with a few other mods:
 
-* [SystemHeat](https://github.com/post-kerbin-mining-corporation/SystemHeat): battery heat flows into SystemHeat loops instead of the stock thermal model (see the [Gameplay Guide](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide#thermal-losses-overheat--runaway)).
-* [Kerbalism](https://github.com/Kerbalism/Kerbalism): fully supported, batteries are handed over to Kerbalism's resource simulation, also on unloaded vessels (see [Troubleshooting & FAQ](https://github.com/Rjoande/RealBattery/wiki/Troubleshooting-&-FAQ#using-realbattery-with-kerbalism)).
+* [SystemHeat](https://github.com/post-kerbin-mining-corporation/SystemHeat): battery heat flows into SystemHeat loops instead of the stock thermal model (see the [Gameplay Guide](Gameplay-Guide#thermal-losses-overheat--runaway)).
+* [Kerbalism](https://github.com/Kerbalism/Kerbalism): fully supported, batteries are handed over to Kerbalism's resource simulation, also on unloaded vessels (see [Troubleshooting & FAQ](Troubleshooting-&-FAQ#using-realbattery-with-kerbalism)).
 * [Bon Voyage](https://github.com/net-lisias-ksp/BonVoyage): rovers on autopilot run on RealBattery's stored energy.
-* [MFD Extended](https://github.com/Rjoande/MFD-Extension): a battery management bay on the IVA monitor (see the [Gameplay Guide](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide#mfd-extended-bms-bay)).
-
-Mod authors who want to read RealBattery's power data from code will find everything in [For Modders](https://github.com/Rjoande/RealBattery/wiki/For-Modders#integrating-from-code).
+* [MFD Extended](https://github.com/Rjoande/MFD-Extension): a battery management bay on the IVA monitor (see the [Gameplay Guide](Gameplay-Guide#mfd-extended-bms-bay)).
