@@ -27,6 +27,8 @@ The table shows what you may expect on a _Z-100_ battery pack. Anyway, note that
 
 > See also the [Comparison Graphs](Comparison-Graphs) for a quick overview.
 
+<p align="right"><a href="#top">↑ Back to top</a></p>
+
 ## Special batteries
 These chemistries follow rules of their own. How batteries are unlocked and chosen in the editor is explained in the [Gameplay Guide](Gameplay-Guide#batteries-in-the-editor).
 
@@ -66,3 +68,5 @@ Hafnium batteries (Hf-178m2) are expensive, high-end cells which store an extrao
 Holmium cells (Ho-166m) are the interstellar-grade evolution of Hafnium technology. They share the same R.I.P. risk and non-rechargeable nature, but with a vastly longer half-life (~1,200 years vs ~31 years for Hafnium), making them ideal for missions spanning centuries. Like Hafnium, their capacity decays over time through radioactive decay of the `BatteryLife` parameter, but at a much slower rate (~84% remaining after 300 years). They cannot be EVA-serviced.
 
 > ⚙️ Risk of self-runaway can be adjusted in the _Difficulty Settings_. Set it to 0 to disable this feature.
+
+<p align="right"><a href="#top">↑ Back to top</a></p>
