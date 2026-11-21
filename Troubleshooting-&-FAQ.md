@@ -1,5 +1,3 @@
-# Troubleshooting & FAQ
-
 ## General Issues
 
 ### Battery not charging or discharging
@@ -13,7 +11,7 @@ If it still occurs with complex or heavily modded vessels:
 - Check its **health**: degraded batteries may lose functionality
 - Try a **quick save and quick load** to reset internal states
 
-If it's still not working, enable **debug logs** in the `Difficulty Settings` and include your `Player.log` file when reporting the issue (see [Bug Reports](#bug-reports) below).
+If it's still not working, enable **debug logs** in the `Difficulty Settings` and include your `Player.log` file when reporting the issue (see [Reporting bugs](#reporting-bugs) below).
 
 ---
 
@@ -158,7 +156,7 @@ _RealBattery_ is generally compatible with most mods that use stock `ElectricCha
 Some mods have a dedicated integration:
 - **[Kerbalism](https://github.com/Kerbalism/Kerbalism)**: fully supported since v3.4.5 (see below).
 - **[Bon Voyage](https://github.com/net-lisias-ksp/BonVoyage)**: rovers on autopilot see and drain RealBattery's `StoredCharge`. Builds without native support are covered by an optional bridge that needs [HarmonyKSP](https://github.com/KSPModdingLibs/HarmonyKSP).
-- **[MFD Extended](https://github.com/Rjoande/MFD-Extension)**: adds a battery management (BMS) bay to the IVA monitor (see the [Gameplay Guide](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide#mfd-extended-bms-bay)).
+- **[MFD Extended](https://github.com/Rjoande/MFD-Extension)**: adds a battery management (BMS) bay to the IVA monitor (see the [Gameplay Guide](Gameplay-Guide#mfd-extended-bms-bay)).
 
 You can find the full list of supported modules in the [README](https://github.com/Rjoande/RealBattery?tab=readme-ov-file#external-mod-compatibility).
 
@@ -172,7 +170,7 @@ No. Since v3.4.5, RealBattery detects Kerbalism and adapts automatically. You do
 - All `ElectricCharge` the batteries deliver or absorb goes through Kerbalism's resource system: no _"incoherent behavior"_ warning and no forced warp drop. A **RealBattery** entry appears among the ElectricCharge producers/consumers in Kerbalism's UI.
 - On **unloaded vessels**, Kerbalism simulates the batteries through RealBattery's background hook: they keep powering life support, comms and processes while you're away, with wear and self-discharge applied.
 - RealBattery's own background estimate, depletion alarms and low-power message are switched off: Kerbalism's low/empty battery warnings take over. The related options are greyed out in the _Difficulty Settings_.
-- Known limitations: `RESOURCE_EXTRA` flows (an extension point for third-party chemistries, unused by built-in ones) are not simulated on unloaded vessels, and **Deep-space protection** has no effect (see the [Gameplay Guide](https://github.com/Rjoande/RealBattery/wiki/Gameplay-Guide#deep-space-missions)).
+- Known limitations: `RESOURCE_EXTRA` flows (an extension point for third-party chemistries, unused by built-in ones) are not simulated on unloaded vessels, and **Deep-space protection** has no effect (see the [Gameplay Guide](Gameplay-Guide#deep-space-missions)).
 
 Everything else (chemistries, charge/discharge thresholds, wear, thermal effects, EVA service, staging, MFD pages) behaves exactly as without Kerbalism.
 
@@ -199,7 +197,7 @@ That's normal. _RealBattery_ uses real-world energy units: `1 SC = 1 kWh = 3600 
 ### Requesting new battery types or behaviors
 *I want a new battery type / behavior — how?*
 
-If something's still missing, feel free to suggest it! You can also add it yourself: see the [For Modders](https://github.com/Rjoande/RealBattery/wiki/For-Modders) section of this Wiki for documentation.
+If something's still missing, feel free to suggest it! You can also add it yourself: see the [For Modders](For-Modders) section of this Wiki for documentation.
 
 ---
 
@@ -212,7 +210,7 @@ Both the original author and the current maintainer have aimed for a reasonable 
 
 ---
 
-# Bug Reports
+## Reporting bugs
 
 **Found a bug?**
 
