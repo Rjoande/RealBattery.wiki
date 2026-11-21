@@ -507,11 +507,11 @@ If your custom chemistry is a one-off variant for a single part and does not nee
 
 ### Balancing calculator
 
-All default _RealBattery_ chemistries are **nerfed to approximately one-third** of their real-world energy and power values for gameplay balance. A spreadsheet is available to help you convert real-world specs into in-game values:
+The **[RealBattery Balancer](https://rjoande.github.io/RealBattery/)** turns real-world battery specs (for example from Wikipedia) into a balanced _RealBattery_ chemistry. It proposes energy, mass, power, cost and the other parameters so that the new chemistry fits the progression of the existing ones, and it generates the `REALBATTERY_CHEMISTRY`, `B9_TANK_TYPE`, `SUBTYPE`, `PARTUPGRADE` and localization blocks, ready to copy or to download as a single `.cfg`.
 
-> 📎 **Battery Balancing Calculator**: [Google Sheet](https://docs.google.com/spreadsheets/d/1jJz0-ooou9Y3JekuMjeCuorfAgMsxZ94BljgIO42sJY/edit?usp=sharing) | GitHub copy: _under maintenance, coming back soon_
+Its laws are fitted on the current _RealBattery_ configs against nine commercial chemistries: energy per volume stays at about 0.3× the real-world value, while energy per mass grows faster than in reality, so low-tech chemistries are penalized more. Every proposed value can be rounded and adjusted by hand before export.
 
-The spreadsheet returns both realistic and KSP-balanced values. Note that _SystemHeat_ is highly responsive; it is recommended to set a relatively high `TempOverheat` and leave a wide gap (at least 50–100 K) between `TempOverheat` and `TempRunaway`.
+Note that _SystemHeat_ is highly responsive; it is recommended to set a relatively high `TempOverheat` and leave a wide gap (at least 50–100 K) between `TempOverheat` and `TempRunaway`.
 
 <p align="right"><a href="#top">↑ Back to top</a></p>
 
