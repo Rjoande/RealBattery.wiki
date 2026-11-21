@@ -1,5 +1,3 @@
-# For Modders
-
 This guide explains how to write _Module Manager_ patches for _RealBattery Recharged_ v3. It covers how to add battery support to a part, how to configure multiple chemistries via _B9PartSwitch_, and how to create entirely new battery chemistries using the centralized chemistry database.
 
 A full library of [`SUBTYPE`](https://github.com/Rjoande/RealBattery/blob/master/GameData/RealBattery/library.md) blocks and [`B9_TANK_TYPE`](https://github.com/Rjoande/RealBattery/blob/master/GameData/RealBattery/settings/B9TankTypes.cfg) definitions is available for reference.
@@ -161,11 +159,11 @@ For more information about _SystemHeat_, see its [official Wiki](https://github.
 
 ---
 
-# Adding battery support to a part
+## Adding battery support to a part
 
 All stock parts and many from popular mods are already configured. An automatic fallback patch also assigns a plausible battery configuration to any part that hasn't been explicitly defined. This section explains how to write your own patches.
 
-## Volume calculation
+### Volume calculation
 
 _RealBattery_ uses **volume** to determine how much of each battery type can fit in a part. The base volume is derived from the part's original `Electric Charge` capacity using a conversion factor of 0.3:
 
@@ -176,11 +174,11 @@ RBbaseVolume = #$/RESOURCE[ElectricCharge]/maxAmount$
 
 This variable is then used throughout the patch to compute resource amounts, mass, and cost.
 
-## Single chemistry (no B9PartSwitch)
+### Single chemistry (no B9PartSwitch)
 
 If a part should only have **one fixed chemistry**, you define the resource amounts and the `RealBattery` module directly. This approach has two variants depending on whether you use `ChemistryID` or inline parameters.
 
-### Using ChemistryID (recommended)
+#### Using ChemistryID (recommended)
 
 This is the simplest approach — reference a built-in chemistry by ID and let the database handle the rest:
 
@@ -219,7 +217,7 @@ This is the simplest approach — reference a built-in chemistry by ID and let t
 
 The `unitsPerVolume` values for EC and SC come from the matching `B9_TANK_TYPE` (in this case, `Li_ion`). For standalone battery parts, also set `mass` and `cost` using the tank type's `tankMass` and `tankCost` multiplied by `RBbaseVolume`.
 
-### Using inline parameters
+#### Using inline parameters
 
 Inline parameters are still a valid alternative when you want to create a **unique chemistry variant for a single part** without adding a new `REALBATTERY_CHEMISTRY` node. This is what the official _RealBattery_ patches do for some _Bluedog Design Bureau_ parts (e.g. Redstone's Hg-Zn and AIMP's Ag-Cd batteries, which are historically accurate chemistries not worth adding to the global database).
 
@@ -268,11 +266,11 @@ MODULE
 }
 ```
 
-## Multiple chemistries (B9PartSwitch)
+### Multiple chemistries (B9PartSwitch)
 
 To offer multiple battery variants on the same part, you add a `ModuleB9PartSwitch` module with `SUBTYPE` blocks. **When using B9PartSwitch, it is strongly recommended to use `ChemistryID`** rather than inline parameters, because inline parameters must be repeated in full inside every `SUBTYPE/DATA` node — the `MODULE[RealBattery]` block and all `SUBTYPE/DATA` nodes must use the same syntax.
 
-### Base patch structure
+#### Base patch structure
 
 The base patch adds the resources (with placeholder values from the first/default subtype), the `RealBattery` module, and the `ModuleB9PartSwitch` module:
 
@@ -367,7 +365,7 @@ The base patch adds the resources (with placeholder values from the first/defaul
 }
 ```
 
-### Key rules for subtypes
+#### Key rules for subtypes
 
 - **The first/default subtype should not have `upgradeRequired`**, otherwise no battery will be available until the tech is unlocked.
 - **`SUBTYPE name` must match the `ChemistryID`** used in the `DATA` block. This convention is enforced throughout all official _RealBattery_ patches and is required for the EVA upgrade system to work correctly. Since v3.4.5, `ChemistryID` is also saved with the vessel; when loading a save made with an older version, RealBattery recovers it from the part's prefab or, failing that, from the current B9PS subtype name, which only works if the two match.
@@ -376,7 +374,7 @@ The base patch adds the resources (with placeholder values from the first/defaul
 - The full library of copyable `SUBTYPE` blocks is available in `library.md`.
 - **A `NoBattery` subtype is added automatically** to crewed parts and command parts whose switch has `moduleID = batterySwitch` (patch `RB_Generic_NoBattery.cfg`, in `:AFTER[zzz_RealBattery]`). It has no `tankType` and sets `moduleActive = false` on the `RealBattery` module. You don't need to add it yourself; use the same `moduleID` in your patches to get it.
 
-### EVA upgrade chain
+#### EVA upgrade chain
  
 The `EVAupgrade` field in each `SUBTYPE/DATA` block defines the **next chemistry tier** that an engineer can upgrade to during EVA. It forms a one-way chain: e.g. `PbAc → NiCd → Li_ion → SSB → none`.
  
@@ -403,11 +401,11 @@ Important details:
 - The **engineer level** requirement comes from the _target_ chemistry's `EVAminLevel`.
 ---
  
-# Creating a new battery chemistry
+## Creating a new battery chemistry
 
 _RealBattery_ includes many real and speculative chemistries. If you want to create your own, you have two options.
 
-## Option 1: Chemistry database entry (recommended)
+### Option 1: Chemistry database entry (recommended)
 
 Create a `REALBATTERY_CHEMISTRY` node in any `.cfg` file under `GameData/`. The module discovers chemistry nodes globally via `GameDatabase.Instance.GetConfigNodes()`, so you do not need to edit core _RealBattery_ files. The `ChemistryID` must be unique.
 
@@ -479,11 +477,11 @@ B9_TANK_TYPE
 
 For more details on `B9_TANK_TYPE`, see the [official B9PartSwitch documentation](https://github.com/blowfishpro/B9PartSwitch/wiki).
 
-## Option 2: Inline parameters only
+### Option 2: Inline parameters only
 
 If your custom chemistry is a one-off variant for a single part and does not need to be reusable across multiple parts or subtypes, you can define all parameters inline in the `MODULE[RealBattery]` block without creating a `REALBATTERY_CHEMISTRY` entry. See the [single chemistry with inline parameters](#using-inline-parameters) example above.
 
-## Balancing calculator
+### Balancing calculator
 
 All default _RealBattery_ chemistries are **nerfed to approximately one-third** of their real-world energy and power values for gameplay balance. A spreadsheet is available to help you convert real-world specs into in-game values:
 
@@ -493,9 +491,9 @@ The spreadsheet returns both realistic and KSP-balanced values. Note that _Syste
 
 ---
 
-# Integrating from code
+## Integrating from code
 
-## Reading power data (RealBatteryPowerLedger)
+### Reading power data (RealBatteryPowerLedger)
 
 A vessel that draws power through the normal KSP resource system (`Part.RequestResource` on `ElectricCharge`) already works with _RealBattery_, with no integration code: the batteries cover any deficit on the vessel every physics tick.
 
@@ -505,7 +503,7 @@ A vessel that draws power through the normal KSP resource system (`Part.RequestR
 - No compile-time reference to `RealBattery.dll` is needed: copy [`RealBatteryPowerLedgerWrapper.cs`](https://github.com/Rjoande/RealBattery/blob/master/source/RealBatteryPowerLedgerWrapper.cs) into your mod, call `Init()` once, then use its static methods. They return `0.0` when RealBattery isn't installed.
 - Full method reference and rules: [`RealBatteryPowerLedger.md`](https://github.com/Rjoande/RealBattery/blob/master/source/RealBatteryPowerLedger.md).
 
-## Kerbalism
+### Kerbalism
 
 When [Kerbalism](https://github.com/Kerbalism/Kerbalism) is installed (v3.4.5 and later), _RealBattery_ hands its batteries over to Kerbalism's resource simulation. What this means for other mods:
 
@@ -516,7 +514,7 @@ When [Kerbalism](https://github.com/Kerbalism/Kerbalism) is installed (v3.4.5 an
 
 ---
 
-# Opting a part out of RealBattery (RB_ignore)
+## Opting a part out of RealBattery (RB_ignore)
 
 Sometimes a part has `ElectricCharge` but must never be converted into a RealBattery, typically because it's conceptually a generator/reactor rather than an energy-storage device, and it doesn't happen to carry any of the stock modules the built-in filters already recognize (`ModuleEnginesFX`, `ModuleGenerator`, `ModuleResourceConverter`, `ModuleSystemHeatFissionReactor`, `ModuleCommand`).
 
@@ -538,9 +536,9 @@ If you list multiple parts, use `|` (OR) between names rather than `,` — insid
 
 ---
 
-# Migrating from v2.x patches
+## Migrating from v2.x patches
 
-## For third-party mod authors
+### For third-party mod authors
 
 If you distribute _RealBattery_ compatibility patches in your mod, the recommended migration path is:
 
@@ -550,6 +548,6 @@ If you distribute _RealBattery_ compatibility patches in your mod, the recommend
 
 Patches that still use the v2.x inline syntax will continue to work without changes — the fallback mechanism is not deprecated.
 
-## Legacy Configs package
+### Legacy Configs package
 
 For end users who have installed third-party mods with v2.x-era patches, the optional **RealBattery Legacy Configs** package provides compatibility shims that ensure those patches continue to work correctly. It is no longer shipped with current releases: the last available copy is `RealBattery_v3LegacyConfigs.zip`, attached to the [v3.0.0 release](https://github.com/Rjoande/RealBattery/releases/tag/v3.0.0). See the included `HOW_TO_INSTALL.txt` for installation instructions.
