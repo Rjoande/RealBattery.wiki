@@ -132,6 +132,31 @@ RESOURCE_EXTRA
 
 _SystemHeat_ is **not a hard dependency**. Players can choose between the stock thermal system and _SystemHeat_ in the difficulty settings. When _SystemHeat_ is active, a built-in _Module Manager_ patch automatically adds `ModuleSystemHeat` to every battery-enabled part. When disabled, heat is applied directly to the part's stock thermal model. No manual edits are required either way.
 
+The patch runs in `:AFTER[zzz_RealBattery]` and applies to every part that has a `RealBattery` module and an `RBbaseVolume` key, including parts picked up by the generic catch-all patches. The module it adds has `moduleID = ModuleSystemHeatRealBattery`; RealBattery always drives that one, even if another mod adds a second `ModuleSystemHeat` to the same part. RealBattery switches it off on its own (out of the heat loop, part menu section hidden) on a **No battery** subtype and when _SystemHeat_ integration or the thermal simulation is disabled.
+
+Under _SystemHeat_, batteries get passive cooling (radiation plus convection in an atmosphere), capped at the heat they produce themselves and applied only once the loop has reached its nominal temperature; `cryo` chemistries are excluded. Its effective area is derived from `RBbaseVolume`.
+
+### Global tuning (REALBATTERY_TUNING)
+
+A few empirically calibrated constants can be overridden without recompiling, through an optional global `REALBATTERY_TUNING` node placed in any `.cfg` under `GameData`. The node is read once at the main menu; a missing node or key falls back to the default shown here. If several nodes exist, the last one read wins.
+
+```
+REALBATTERY_TUNING
+{
+   cryoWasteHeatPerL = 0.00002   // Cryo Waste Heat Mode: SystemHeat flux per litre of RBbaseVolume
+   passiveAreaFactor = 0.06      // passive cooling: area = factor x (volume in m3)^(2/3)
+   passiveEmissivity = 0.1       // passive cooling: emissivity of that area (radiative term only)
+}
+```
+
+| Key | Default | Effect |
+|---|---|---|
+| `cryoWasteHeatPerL` | `0.00002` | Waste heat that a `cryo` battery sends to its loop in _Cryo Waste Heat Mode_, per litre of `RBbaseVolume` (a 1200 L SMES gives about 24 W). Calibrated against CryoTanks. |
+| `passiveAreaFactor` | `0.06` | Effective area of passive cooling, for both radiation and convection: a 200 L battery gets about 0.02 m². Raise it for more cooling in an atmosphere. |
+| `passiveEmissivity` | `0.1` | Emissivity used by the radiative term only. Raise it (up to 1) for more passive cooling in vacuum. |
+
+All three only matter with _SystemHeat_ installed and in use.
+
 For more information about _SystemHeat_, see its [official Wiki](https://github.com/post-kerbin-mining-corporation/SystemHeat/wiki).
 
 ---
@@ -349,6 +374,7 @@ The base patch adds the resources (with placeholder values from the first/defaul
 - **`defaultSubtypePriority`** controls which subtype B9PS selects automatically. Higher value = preferred. Use the same priority values as the official patches for consistency.
 - **`tankType`** must reference a matching `B9_TANK_TYPE`. All built-in tank types are defined in `B9TankTypes.cfg`.
 - The full library of copyable `SUBTYPE` blocks is available in `library.md`.
+- **A `NoBattery` subtype is added automatically** to crewed parts and command parts whose switch has `moduleID = batterySwitch` (patch `RB_Generic_NoBattery.cfg`, in `:AFTER[zzz_RealBattery]`). It has no `tankType` and sets `moduleActive = false` on the `RealBattery` module. You don't need to add it yourself; use the same `moduleID` in your patches to get it.
 
 ### EVA upgrade chain
  

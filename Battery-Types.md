@@ -34,4 +34,5 @@ The table shows what you may expect on a _Z-100_ battery pack. Anyway, note that
 Always refer to the **B9PartSwitch tooltip** in the editor: it shows the exact performance of each battery subtype as configured in that specific part, including energy capacity, power limits, and efficiency.
 - Battery types are tied to **tech upgrades** in _Career_ and _Science_ mode. You must unlock them by purchasing the upgrade from the **R&D facility** after researching the relevant tech node.
 - Once unlocked, battery types appear as **subtypes** using **B9PartSwitch**.
+- Crewed parts and probe cores with a choice of chemistry also offer a **No battery** subtype, which removes Electric Charge and Stored Charge from the part altogether.
 - _B9PartSwitch_ will automatically select **the most advanced battery type available**, but you can manually select older types to suit mission-specific needs (e.g., longer duration vs. higher discharge rate).

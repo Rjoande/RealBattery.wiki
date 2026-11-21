@@ -44,11 +44,24 @@ This is a known limitation of KSP: when a vessel is unloaded, `ElectricCharge` i
 RealBattery integrates with _SystemHeat_ and applies **thermal effects** based on charge/discharge activity and battery health. Starting from v3.1.0, each chemistry declares its own `TempOptimal` value, the target temperature reported to the SystemHeat loop. This improves compatibility with mixed-chemistry loops and reduces unwanted thermal interactions between parts.
 
 **Tips to prevent overheating:**
-- Add more **radiators**
+- Small batteries and slow discharges are cooled passively (since v3.4.6); **radiators** are needed for large or energy-dense packs under sustained load, especially in vacuum
+- In an atmosphere, airflow cools batteries: the faster you fly, the more
 - Remember: heat increases while recharging and when batteries are heavily worn
 - In the editor, preview heat output by adjusting the battery's **Simulation Mode**
 
 > If needed, you can **disable thermal simulation** in the _Difficulty Settings_, or switch to the stock heat system.
+
+---
+
+### SystemHeat section missing from a battery's part menu
+*A part with a battery no longer shows the SystemHeat section. Is that a bug?*
+
+No. Since v3.4.6 RealBattery removes its heat module from the loop, and hides its section in the part menu, whenever it has nothing to do:
+- the part is set to **No battery**;
+- **Use SystemHeat** is turned off in the _Difficulty Settings_;
+- the thermal simulation is turned off entirely.
+
+Switch the setting back on (or pick a chemistry in the editor) and the section returns.
 
 ---
 
