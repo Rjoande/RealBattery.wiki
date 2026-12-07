@@ -525,7 +525,7 @@ A vessel that draws power through the normal KSP resource system (`Part.RequestR
 
 `RealBatteryPowerLedger` is for the cases that live loop can't reach: mods that keep their own energy accounting while a vessel is unloaded (e.g. a rover autopilot), or that want to display vessel-wide battery data. It is a **reporting** contract, not a command one: you can read capacity, stored energy, net rate and time to depletion, and report energy your mod has already consumed; you can't ask RealBattery to hand energy over on demand. Everything is in plain `ElectricCharge` units.
 
-- Current version: **ContractVersion 4** (additive only: methods from earlier versions never change).
+- Current version: **ContractVersion 5** (additive only: methods from earlier versions never change). Version 5 adds `…Unloaded` methods to read and use stored energy on unloaded vessels, for mods that consume power in the background (e.g. life support).
 - No compile-time reference to `RealBattery.dll` is needed: copy [`RealBatteryPowerLedgerWrapper.cs`](https://github.com/Rjoande/RealBattery/blob/master/source/RealBatteryPowerLedgerWrapper.cs) into your mod, call `Init()` once, then use its static methods. They return `0.0` when RealBattery isn't installed.
 - Full method reference and rules: [`RealBatteryPowerLedger.md`](https://github.com/Rjoande/RealBattery/blob/master/source/RealBatteryPowerLedger.md).
 
