@@ -1,3 +1,5 @@
+![RealBattery Recharged](https://rjoande.github.io/headers/realbattery.jpg)
+
 _**RealBattery Recharged**_ changes how electric power works in Kerbal Space Program. In stock KSP, `Electric Charge` (EC) is a simple, instantly available pool of energy: once a vessel holds enough of it, any system can draw from it at any rate. That makes electricity feel like a passive resource rather than an engineering concern.
 
 In reality, electricity flows. Devices **draw power**, and the source must be able to **deliver it fast enough**. Batteries have limits not only on how much energy they hold, but also on **how quickly** they can provide it. _RealBattery_ models both, so a spacecraft that stores enough energy may still **fail** if it cannot deliver power fast enough when demand spikes (ion-engine ignition, attitude control, night-time operations).
